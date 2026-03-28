@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>受験管理アプリ 2027 - AIコーチ搭載</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text x=%2250%%22 y=%2250%%22 style=%22dominant-baseline:central;text-anchor:middle;font-size:90px;%22>📚</text></svg>">
+
+<style>
+/* ===== CSS (デザイン) ===== */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f2f0ea;--card:#ffffff;--border:#ddd8cc;--text:#1a1a14;--muted:#72706a;
+  --accent:#1d4ed8;--a2:#dc4f1e;--a3:#16a05a;--a4:#c07010;--pur:#6030b8;
+  --nav-h:48px;--r:10px;--sh:0 1px 6px rgba(0,0,0,.06);
+}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#0e0e0a;--card:#18181200;--border:#28281e;--text:#e4e2da;--muted:#84827a;--sh:0 1px 6px rgba(0,0,0,.3)}
+  .card{background:#1c1c16!important}
+}
+
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Hiragino Sans','Yu Gothic UI',sans-serif;background:var(--bg);color:var(--text);font-size:15px}
+
+.top-nav{position:sticky;top:0;z-index:200;background:var(--card);border-bottom:1px solid var(--border);display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.top-nav::-webkit-scrollbar{display:none}
+.app-logo{flex:none;display:flex;align-items:center;padding:0 20px;font-weight:800;font-size:15px;color:var(--accent);letter-spacing:-.5px;border-right:1px solid var(--border);white-space:nowrap}
+.nav-btn{flex:none;display:flex;align-items:center;gap:6px;padding:0 18px;height:var(--nav-h);font-size:13px;font-weight:600;border:none;background:none;color:var(--muted);cursor:pointer;border-bottom:2.5px solid transparent;white-space:nowrap;transition:all .18s;font-family:inherit}
+.nav-btn:hover{color:var(--text);background:var(--bg)}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.nav-icon{font-size:16px}
+
+.main{max-width:960px;margin:0 auto;padding:20px 16px 40px}
+.page{display:none}.page.active{display:block}
+
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.card-hdr{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.card-hdr-title{display:flex;align-items:center;gap:6px}
+.section-title{font-size:18px;font-weight:800;margin:20px 0 12px;letter-spacing:-.3px}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:500px){.g3{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr 1fr}}
+
+.stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px 12px;text-align:center}
+.stat-v{font-size:28px;font-weight:900;line-height:1;letter-spacing:-1px}
+.stat-l{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+
+.pb{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:4px 0}
+.pf{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:700}
+.br{background:#fce8e4;color:#9a1a08}.bb{background:#e4ecfa;color:#0a2870}
+.bg{background:#e4f5ec;color:#0a4a22}.by{background:#fdf5e4;color:#6a4808}.bp{background:#f0e8fa;color:#3a0a8a}
+
+.row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row-title{font-size:14px;font-weight:600}
+.row-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+.ci{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ci:last-child{border-bottom:none}
+.ci input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);margin-top:1px;flex-shrink:0;cursor:pointer}
+.ci-text{font-size:13px;line-height:1.5;word-break:break-word}
+
+label.lbl{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{
+  width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:7px;
+  font-size:14px;background:var(--card);color:var(--text);transition:border-color .15s;
+  -webkit-appearance:none;font-family:inherit}
+input:focus,select:focus{outline:none;border-color:var(--accent)}
+input[type=range]{accent-color:var(--accent);width:100%}
+.form-row{margin-bottom:10px}
+.btn{padding:10px 20px;border-radius:8px;border:none;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{filter:brightness(1.1)}
+.btn-s{background:var(--border);color:var(--text)}.btn-s:hover{filter:brightness(.95)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-full{width:100%}
+
+.expand-section{margin-bottom:10px}
+.expand-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:background .15s;user-select:none}
+.expand-hdr:hover{background:var(--bg)}
+.expand-hdr.open{border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
+.expand-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.expand-arrow{font-size:12px;color:var(--muted);transition:transform .2s}
+.expand-hdr.open .expand-arrow{transform:rotate(180deg)}
+.expand-body{display:none;padding:16px;background:var(--card);border:1px solid var(--border);border-top:none;border-bottom-left-radius:var(--r);border-bottom-right-radius:var(--r)}
+.expand-body.open{display:block}
+
+.hg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:8px 0}
+.hc{aspect-ratio:1;border-radius:4px;cursor:pointer;transition:transform .1s;position:relative}
+.hc:hover{transform:scale(1.15);z-index:2}
+.h0{background:var(--border)}.h1{background:#b5d4f4}.h2{background:#378add}.h3{background:#185fa5}.h4{background:#042c53}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:2px}
+.cal-head{font-size:11px;font-weight:700;color:var(--muted);padding:5px}
+.cal-day{padding:6px 2px;font-size:13px;cursor:pointer;border-radius:6px;transition:background .1s;min-height:32px;display:flex;align-items:center;justify-content:center;position:relative}
+.cal-day:hover{background:var(--border)}
+.cal-day.today{background:var(--accent);color:#fff;font-weight:800}
+.cal-day.has-ev::after{content:'';position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--a2)}
+.cal-day.other-m{color:var(--muted);opacity:.35}
+
+.timer-wrap{background:#0a1428;border-radius:14px;padding:30px 20px;text-align:center;margin-bottom:14px}
+.timer-disp{font-size:68px;font-weight:900;color:#ffffff;letter-spacing:-3px;font-variant-numeric:tabular-nums;line-height:1}
+.timer-sub-txt{font-size:13px;color:#6080b0;margin-top:8px}
+.timer-mode-row{display:flex;gap:8px;justify-content:center;margin-bottom:18px;flex-wrap:wrap}
+.tm-btn{padding:6px 16px;border-radius:20px;border:1px solid #2a3a5a;background:none;color:#6080b0;cursor:pointer;font-size:12px;font-family:inherit;transition:all .15s}
+.tm-btn.on{background:#1e3a6a;border-color:#4060a0;color:#a0c0ff}
+.timer-btns{display:flex;gap:12px;justify-content:center;margin-top:20px}
+.t-btn{padding:13px 32px;border-radius:30px;border:none;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;transition:all .15s}
+.t-start{background:#3a7fff;color:#fff}.t-stop{background:#ff3a3a;color:#fff}.t-reset{background:#1e2a40;color:#8090b0}
+
+.cw{position:relative;height:220px;margin:8px 0}
+.cw-lg{height:260px}
+
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:flex-end;justify-content:center}
+.ov.open{display:flex}
+.mo{background:var(--card);border-radius:18px 18px 0 0;padding:22px 20px;width:100%;max-width:600px;max-height:88vh;overflow-y:auto}
+.mo-title{font-size:17px;font-weight:800;margin-bottom:16px}
+@media(min-width:640px){.ov{align-items:center}.mo{border-radius:14px;max-height:80vh}}
+
+.cd-big{font-size:56px;font-weight:900;letter-spacing:-2px;line-height:1}
+
+.chat-msgs{min-height:260px;max-height:400px;overflow-y:auto;padding:4px 0;margin-bottom:12px}
+.cb{padding:10px 14px;border-radius:14px;font-size:13px;line-height:1.7;margin-bottom:8px;max-width:86%;white-space:pre-wrap;word-break:break-word}
+.cb-ai{background:var(--bg);border-radius:14px 14px 14px 2px}
+.cb-user{background:var(--accent);color:#fff;margin-left:auto;border-radius:14px 14px 2px 14px}
+.chat-input-row{display:flex;gap:8px;align-items:flex-end}
+.chat-inp{flex:1;padding:10px 14px;border:1px solid var(--border);border-radius:22px;font-size:13px;background:var(--bg);color:var(--text);font-family:inherit;resize:none}
+.send-btn{padding:10px 20px;border-radius:22px;border:none;background:var(--accent);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;white-space:nowrap}
+
+.ach{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.ach:last-child{border-bottom:none}
+.ach-ico{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ach-lock{background:var(--border);filter:grayscale(1) opacity(.5)}
+.ach-un{background:#fff7e0}
+
+.tt-table{width:100%;border-collapse:collapse;font-size:12px}
+.tt-table th{padding:6px 4px;text-align:center;font-weight:700;color:var(--muted);font-size:11px}
+.tt-cell{padding:3px 2px;text-align:center}
+.tt-inner{border-radius:6px;padding:7px 2px;font-weight:700;font-size:11px}
+
+.week-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.week-table{border-collapse:collapse;font-size:12px;min-width:440px;width:100%}
+.week-table th,.week-table td{padding:5px 4px;text-align:center;border:1px solid var(--border)}
+.week-table th{background:var(--bg);font-weight:700;font-size:11px;color:var(--muted)}
+.wk-ev{background:#e4ecfa;color:#0a2870;border-radius:3px;padding:2px 4px;font-size:10px;display:block;margin:1px}
+
+.trend-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.page-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px}
+.page-title{font-size:22px;font-weight:900;letter-spacing:-.5px}
+
+.range-row{margin-bottom:12px}
+.range-row label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+.range-row label span{color:var(--muted);font-weight:400}
+
+.empty{text-align:center;padding:32px 16px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:8px}
+.empty-text{font-size:13px}
+
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+@media(max-width:640px){
+  .main{padding:14px 12px 32px}
+  .card{padding:14px}
+  .g2{grid-template-columns:1fr 1fr}
+  .stat-v{font-size:22px}
+  .cd-big{font-size:44px}
+  .timer-disp{font-size:52px}
+  .app-logo{padding:0 14px;font-size:13px}
+  .nav-btn{padding:0 12px;font-size:12px}
+}
+
+.flex-between{display:flex;align-items:center;justify-content:space-between}
+.flex-gap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.icon-btn{border:none;background:none;cursor:pointer;color:var(--muted);font-size:18px;padding:2px 4px;line-height:1}
+.tag{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;background:var(--bg);border:1px solid var(--border);cursor:pointer;font-family:inherit;color:var(--text);transition:all .15s}
+.tag:hover{background:var(--border)}
+.divider{height:1px;background:var(--border);margin:14px 0}
+
+/* AI評価用バッジスタイル */
+.rank-badge { display:inline-block; width: 44px; height: 44px; line-height: 44px; text-align: center; border-radius: 50%; font-size: 22px; font-weight: 900; color: #fff; box-shadow: var(--sh); flex-shrink: 0;}
+.rank-S { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.rank-A { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+.rank-B { background: linear-gradient(135deg, #3b82f6, #1d4ed8); }
+.rank-C { background: linear-gradient(135deg, #10b981, #047857); }
+.rank-D { background: linear-gradient(135deg, #6b7280, #374151); }
+.rank-badge-sm { width: 28px; height: 28px; line-height: 28px; font-size: 14px; margin-right: 10px; }
+
+/* ノートアイテム用 */
+.note-item { background: var(--bg); border-radius: var(--r); padding: 12px; margin-bottom: 10px; }
+.note-tag { display: inline-block; background: var(--accent); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-right: 4px; margin-top: 4px;}
+
+/* AI評価カレンダー専用スタイル */
+.eval-cal-day { padding: 4px 2px; font-size: 12px; cursor: pointer; border-radius: 6px; transition: background .1s; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; }
+.eval-cal-day:hover { background: var(--border); }
+.eval-cal-day.today { border: 1px solid var(--accent); font-weight: 800; }
+.eval-cal-day.other-m { color: var(--muted); opacity: .35; }
+.eval-badge { width: 20px; height: 20px; line-height: 20px; font-size: 10px; margin-top: 2px; border-radius: 50%; font-weight: 900; color: #fff; text-align: center; box-shadow: var(--sh); }
+</style>
+</head>
+<body>
+
+<nav class="top-nav">
+  <div class="app-logo">📚 受験管理</div>
+  <button class="nav-btn active" onclick="showPage('home',this)"><span class="nav-icon">🏠</span>ホーム</button>
+  <button class="nav-btn" onclick="showPage('timer',this)"><span class="nav-icon">⏱</span>タイマー</button>
+  <button class="nav-btn" onclick="showPage('calendar',this)"><span class="nav-icon">📅</span>カレンダー</button>
+  <button class="nav-btn" onclick="showPage('uni',this)"><span class="nav-icon">🎓</span>志望校</button>
+  <button class="nav-btn" onclick="showPage('analytics',this)"><span class="nav-icon">📊</span>分析</button>
+  <button class="nav-btn" onclick="showPage('sunzemi',this)"><span class="nav-icon">🏫</span>駿台</button>
+  <button class="nav-btn" onclick="showPage('aicoach',this)"><span class="nav-icon">👨‍🏫</span>AIコーチ</button>
+  <button class="nav-btn" onclick="showPage('settings',this)"><span class="nav-icon">⚙️</span>設定</button>
+</nav>
+
+<div class="main">
+
+<div id="page-home" class="page active">
+  <div class="page-hdr">
+    <div><div class="page-title">ダッシュボード</div><div class="muted" style="font-size:13px" id="home-date"></div></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-p btn-sm" onclick="document.getElementById('ai-ocr-input').click()" id="btn-ocr">📸 カメラ/PDF解析</button>
+      <button class="btn btn-s btn-sm" onclick="showMo('mo-study')">+ 手動記録</button>
+    </div>
+  </div>
+  
+  <div id="home-evening-alert" style="display:none; margin-bottom:14px;"></div>
+
+  <div class="card"><div class="card-hdr"><span class="card-hdr-title">⏰ 入試カウントダウン</span></div><div class="g2" id="home-countdown"></div></div>
+  <div class="g4" id="home-stats" style="margin-bottom:14px"></div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-hdr-title">📈 科目別得点目標</span><button class="btn btn-s btn-sm" onclick="renderScoreTargetSettings(); showMo('mo-score-target')">目標設定</button></div>
+    <div id="home-subj-prog"><div class="empty">科目の目標を設定してください</div></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-hdr-title">🎯 志望校 合可能性</span></div>
+    <div id="home-uni-prob"><div class="empty">志望校タブから大学を登録してください</div></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span class="card-hdr-title">✅ 今日のタスク</span><button class="btn btn-s btn-sm" onclick="showMo('mo-task')">+ 追加</button></div>
+    <div id="home-tasks"><div class="empty">タスクを追加してください</div></div>
+  </div>
+  <div class="card"><div class="card-hdr"><span class="card-hdr-title">🏆 称号・実績</span></div><div id="home-ach"></div></div>
+</div>
+
+<div id="page-timer" class="page">
+  <div class="page-hdr"><div class="page-title">⏱ タイマー</div></div>
+  <div class="timer-wrap">
+    <div class="timer-mode-row"><button class="tm-btn on" onclick="setTimerMode('stopwatch',this)">ストップウォッチ</button><button class="tm-btn" onclick="setTimerMode('pomodoro',this)">ポモドーロ</button><button class="tm-btn" onclick="setTimerMode('countdown',this)">カウントダウン</button></div>
+    <div class="timer-disp" id="timer-disp">00:00:00</div><div class="timer-sub-txt" id="timer-sub">スタートボタンで開始（※別の画面を開くとサボり検知されます）</div>
+    <div class="timer-btns"><button class="t-btn t-reset" onclick="timerReset()">リセット</button><button class="t-btn t-start" id="timer-toggle-btn" onclick="timerToggle()">スタート</button></div>
+  </div>
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">⚙️ タイマー設定</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <div class="g2">
+        <div class="form-row"><label class="lbl">記録する科目</label><select id="timer-subj"><option value="">科目を選択</option><option>英語</option><option>国語（現代文）</option><option>国語（古文）</option><option>国語（漢文）</option><option>数学1A</option><option>数学2B</option><option>数学C</option><option>世界史</option><option>政治経済</option><option>化学基礎</option><option>生物基礎</option><option>情報</option></select></div>
+        <div class="form-row"><label class="lbl">ポモドーロ時間（分）</label><input type="number" id="pomo-min" value="25" min="1" max="120"></div>
+      </div>
+      <div class="g2">
+        <div class="form-row"><label class="lbl">カウントダウン 時間</label><input type="number" id="cd-h" value="1" min="0" max="23"></div>
+        <div class="form-row"><label class="lbl">カウントダウン 分</label><input type="number" id="cd-m" value="30" min="0" max="59"></div>
+      </div>
+      <button class="btn btn-s btn-sm" onclick="setCountdown()">カウントダウンをセット</button>
+    </div>
+  </div>
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">📋 本日の学習記録</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">📈 今日の科目別合計</div>
+      <div id="timer-today-subj"><div class="empty">まだ記録がありません</div></div>
+      <div class="divider"></div>
+      <div style="font-weight:600;font-size:13px;margin-bottom:8px">📝 ストップ履歴</div>
+      <div id="timer-log"><div class="empty">まだ記録がありません</div></div>
+      <div class="divider"></div>
+      <div class="flex-between" style="font-size:13px"><span class="muted">本日合計</span><strong id="timer-today-total">0h0m</strong></div>
+    </div>
+  </div>
+</div>
+
+<div id="page-calendar" class="page">
+  <div class="page-hdr"><div class="page-title">📅 カレンダー</div><button class="btn btn-p btn-sm" onclick="showMo('mo-ev')">+ 予定追加</button></div>
+  <div class="expand-section"><div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">📆 月カレンダー</div><span class="expand-arrow">▼</span></div><div class="expand-body open"><div class="flex-between" style="margin-bottom:12px"><button class="btn btn-s btn-sm" onclick="chMonth(-1)">‹ 前月</button><strong id="cal-title" style="font-size:15px"></strong><button class="btn btn-s btn-sm" onclick="chMonth(1)">翌月 ›</button></div><div class="cal-grid" id="cal-head"></div><div class="cal-grid" id="cal-body" style="margin-top:4px"></div></div></div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">📋 週表示</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div class="flex-between" style="margin-bottom:10px"><button class="btn btn-s btn-sm" onclick="chWeek(-1)">‹ 前週</button><strong id="week-title" style="font-size:14px"></strong><button class="btn btn-s btn-sm" onclick="chWeek(1)">翌週 ›</button></div><div class="week-scroll" id="week-wrap"></div></div></div>
+  <div class="expand-section"><div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">📝 予定一覧</div><span class="expand-arrow">▼</span></div><div class="expand-body open"><div id="ev-list"><div class="empty">予定がありません</div></div></div></div>
+</div>
+
+<div id="page-uni" class="page">
+  <div class="page-hdr"><div class="page-title">🎓 志望校管理</div><button class="btn btn-p btn-sm" onclick="showMo('mo-uni')">+ 志望校追加</button></div>
+  <div class="expand-section"><div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">📋 志望校一覧</div><span class="expand-arrow">▼</span></div><div class="expand-body open"><div id="uni-list-c"><div class="empty">志望校を追加してください</div></div></div></div>
+  <div class="expand-section">
+    <div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">🎯 合格可能性シミュレーター</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body">
+      <div class="range-row"><label>英語（R+L）<span id="sv-en">0/200</span></label><input type="range" min="0" max="200" value="0" id="s-en" oninput="doSim()"></div>
+      <div class="range-row"><label>国語（現古漢）<span id="sv-jp">0/200</span></label><input type="range" min="0" max="200" value="0" id="s-jp" oninput="doSim()"></div>
+      <div class="range-row"><label>数学（1A+2B+C）<span id="sv-ma">0/200</span></label><input type="range" min="0" max="200" value="0" id="s-ma" oninput="doSim()"></div>
+      <div class="range-row"><label>世界史B<span id="sv-hi">0/100</span></label><input type="range" min="0" max="100" value="0" id="s-hi" oninput="doSim()"></div>
+      <div class="range-row"><label>政治経済<span id="sv-pe">0/100</span></label><input type="range" min="0" max="100" value="0" id="s-pe" oninput="doSim()"></div>
+      <div class="range-row"><label>化学基礎<span id="sv-ch">0/50</span></label><input type="range" min="0" max="50" value="0" id="s-ch" oninput="doSim()"></div>
+      <div class="range-row"><label>生物基礎<span id="sv-bi">0/50</span></label><input type="range" min="0" max="50" value="0" id="s-bi" oninput="doSim()"></div>
+      <div class="range-row"><label>情報<span id="sv-in">0/100</span></label><input type="range" min="0" max="100" value="0" id="s-in" oninput="doSim()"></div>
+      <div style="background:var(--bg);border-radius:var(--r);padding:14px;margin-top:8px"><div style="font-size:13px;color:var(--muted);margin-bottom:8px">合計 <strong><span id="s-total">0</span></strong><span id="s-total-max">/800点</span>（<strong id="s-pct">0</strong>%）</div><div id="sim-res"><div class="empty">志望校を追加するとここに表示されます</div></div></div>
+      <div class="mt12"><div class="card-hdr" style="margin-bottom:8px"><span class="card-hdr-title">合格可能性推移</span></div><div class="cw"><canvas id="prob-chart"></canvas></div></div>
+    </div>
+  </div>
+  <div class="expand-section">
+    <div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">📊 共通テスト ボーダー検索</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body">
+      <div class="form-row"><input type="text" placeholder="大学名・学部を入力" id="border-q"></div>
+      <button class="btn btn-s btn-sm mb12" onclick="aiSearchBorder()" style="margin-bottom:12px">AIで最新データを検索</button>
+      <div id="border-res"></div>
+    </div>
+  </div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">⚖️ 大学別 配点管理</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div id="scoring-c"><button class="btn btn-s btn-sm" onclick="renderScoring(true)">AIで最新情報を取得</button></div></div></div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">🔍 入試傾向分析</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div id="trend-c"><button class="btn btn-s btn-sm" onclick="renderTrend(true)">AIで最新傾向を取得</button></div></div></div>
+</div>
+
+<div id="page-analytics" class="page">
+  <div class="page-hdr"><div class="page-title">📊 学習分析</div><button class="btn btn-p btn-sm" onclick="showMo('mo-mock')">+ 模試記録</button></div>
+
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">🏅 AI評価カレンダー</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <div class="flex-between" style="margin-bottom:12px">
+        <button class="btn btn-s btn-sm" onclick="chEvalMonth(-1)">‹ 前月</button>
+        <strong id="eval-cal-title" style="font-size:15px"></strong>
+        <button class="btn btn-s btn-sm" onclick="chEvalMonth(1)">翌月 ›</button>
+      </div>
+      <div class="cal-grid" id="eval-cal-head"></div>
+      <div class="cal-grid" id="eval-cal-body" style="margin-top:4px"></div>
+      <div id="eval-cal-detail" style="margin-top:12px; padding:10px; background:var(--bg); border-radius:var(--r); display:none;"></div>
+    </div>
+  </div>
+
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">📝 週次AIレポート</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <div id="weekly-rep" style="font-size:13px;line-height:1.85;white-space:pre-wrap"><div class="empty">AIレポートは未生成です。</div></div>
+      <button class="btn btn-p btn-full mt12" onclick="genAIReport()">🔄 レポートを生成</button>
+    </div>
+  </div>
+
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">⏱ 学習時間分析</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <div class="g2" style="margin-bottom:10px">
+        <div><label class="lbl">科目</label><select id="add-subj"><option>英語</option><option>国語（現代文）</option><option>国語（古文）</option><option>国語（漢文）</option><option>数学1A</option><option>数学2B</option><option>数学C</option><option>世界史</option><option>政治経済</option><option>化学基礎</option><option>生物基礎</option><option>情報</option></select></div>
+        <div><label class="lbl">時間（分）</label><input type="number" id="add-min" placeholder="60" min="1"></div>
+      </div>
+      <div class="g2" style="margin-bottom:10px"><div><label class="lbl">日付（省略=今日）</label><input type="date" id="add-date"></div><div style="display:flex;align-items:flex-end"><button class="btn btn-p btn-sm btn-full" onclick="addStudyTime()">手動で記録</button></div></div>
+      
+      <div class="divider"></div><div style="font-weight:700;font-size:14px;margin-bottom:6px">① 日別 総学習時間</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><label class="lbl" style="margin:0">表示期間</label><select id="daily-range" onchange="initDailyChart()" style="width:auto;margin:0;padding:6px 10px"><option value="30">直近30日</option><option value="90">直近90日</option><option value="180">直近180日</option><option value="365">直近365日</option><option value="0" selected>全期間</option></select></div>
+      <div style="position:relative;height:220px;overflow-x:auto;-webkit-overflow-scrolling:touch"><div id="daily-chart-wrap" style="height:220px;min-width:100%"><canvas id="chart-daily"></canvas></div></div>
+      
+      <div class="divider"></div><div style="font-weight:700;font-size:14px;margin-bottom:6px">② 週別 総学習時間</div>
+      <div style="position:relative;height:220px;overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="height:220px;min-width:100%"><canvas id="chart-weekly"></canvas></div></div>
+
+      <div class="divider"></div><div style="font-weight:700;font-size:14px;margin-bottom:6px">③ 月別 総学習時間</div>
+      <div style="position:relative;height:220px;overflow-x:auto;-webkit-overflow-scrolling:touch"><div style="height:220px;min-width:100%"><canvas id="chart-mo"></canvas></div></div>
+
+      <div class="divider"></div><div style="font-weight:700;font-size:14px;margin-bottom:6px">④ 日別 科目別内訳</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><label class="lbl" style="margin:0">日付</label><input type="date" id="pie-daily-date" onchange="initDailyPieChart()" style="width:auto;margin:0;padding:6px 10px;border:1px solid var(--border);border-radius:7px;background:var(--card);color:var(--text)"><span id="pie-daily-total" style="font-size:12px;color:var(--muted)"></span></div>
+      <div id="pie-daily-wrap" style="position:relative;height:260px"><canvas id="chart-pie-daily"></canvas></div><div id="pie-daily-empty" class="empty" style="display:none">その日の記録がありません</div>
+      
+      <div class="divider"></div><div style="font-weight:700;font-size:14px;margin-bottom:6px">⑤ 週別 科目別内訳</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><label class="lbl" style="margin:0">週を選択</label><select id="pie-weekly-week" onchange="initWeeklyPieChart()" style="width:auto;margin:0;padding:6px 10px"></select><span id="pie-weekly-total" style="font-size:12px;color:var(--muted)"></span></div>
+      <div id="pie-weekly-wrap" style="position:relative;height:260px"><canvas id="chart-pie-weekly"></canvas></div><div id="pie-weekly-empty" class="empty" style="display:none">その週の記録がありません</div>
+      
+      <div class="divider"></div><div style="font-weight:700;font-size:14px;margin-bottom:6px">⑥ 月別 科目別内訳</div>
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><label class="lbl" style="margin:0">月を選択</label>
+        <select id="pie-monthly-month" onchange="initMonthlyPieChart()" style="width:auto;margin:0;padding:6px 10px">
+          <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+        </select>
+        <span id="pie-monthly-total" style="font-size:12px;color:var(--muted)"></span>
+      </div>
+      <div id="pie-monthly-wrap" style="position:relative;height:260px"><canvas id="chart-pie-monthly"></canvas></div><div id="pie-monthly-empty" class="empty" style="display:none">その月の記録がありません</div>
+    </div>
+  </div>
+
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">📈 偏差値推移</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div class="cw cw-lg"><canvas id="chart-dev"></canvas></div><div id="mock-tbl" class="mt12"></div></div></div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">🏅 模試 順位推移</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div class="cw cw-lg"><canvas id="chart-rank"></canvas></div></div></div>
+
+  <div class="expand-section">
+    <div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">🔥 苦手分野ヒートマップ</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">マスをクリックして苦手度を変更できます。濃い色＝苦手</div>
+      <div style="font-weight:700;font-size:13px;margin-bottom:4px">数学（1A・2B・C）</div><div class="hg" id="hm-math"></div>
+      <div style="font-weight:700;font-size:13px;margin:16px 0 4px">英語</div><div class="hg" id="hm-eng"></div>
+      <div style="font-weight:700;font-size:13px;margin:16px 0 4px">世界史</div><div class="hg" id="hm-history"></div>
+    </div>
+  </div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">🕸 科目別レーダーチャート</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div class="cw cw-lg"><canvas id="chart-radar"></canvas></div><div class="divider"></div><div style="font-weight:600;font-size:13px;margin-bottom:8px">科目別正解率</div><div class="cw"><canvas id="chart-acc"></canvas></div></div></div>
+</div>
+
+<div id="page-sunzemi" class="page">
+  <div class="page-hdr"><div class="page-title">🏫 駿台・予備校管理</div></div>
+  
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">📸 ノートAIインデックス＆検索</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px">板書やテキストを撮ると、AIがタイトルと要約を自動作成して検索可能にします。</p>
+      <div style="display:flex;gap:8px;margin-bottom:10px">
+        <input type="text" id="note-search" placeholder="キーワード検索..." oninput="renderNotes()" style="flex:1">
+        <button class="btn btn-p btn-sm" onclick="document.getElementById('note-upload-input').click()" id="btn-scan-note">ノートをスキャン</button>
+      </div>
+      <div id="note-list"><div class="empty">ノートがありません</div></div>
+    </div>
+  </div>
+
+  <div class="expand-section"><div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">📚 時間割</div><span class="expand-arrow">▼</span></div><div class="expand-body open"><div style="overflow-x:auto" id="tt-wrap"></div><button class="btn btn-s btn-sm mt12" onclick="showMo('mo-tt')">+ 授業を追加</button></div></div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">📝 宿題管理</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div id="hw-list"><div class="empty">宿題がありません</div></div><button class="btn btn-s btn-sm mt12" onclick="showMo('mo-hw')">+ 宿題追加</button></div></div>
+
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">📈 模試成績一覧</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div id="mock-rec-tbl"></div><button class="btn btn-s btn-sm mt12" onclick="showMo('mo-mock')">+ 模試記録</button></div></div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">📅 模試スケジュール</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div id="mock-cal-list"><div class="empty">予定がありません</div></div><button class="btn btn-s btn-sm mt12" onclick="showMo('mo-mock-sched')">+ 模試予定追加</button></div></div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">🌟 特別講習・イベント</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div id="sp-list"><div class="empty">予定がありません</div></div><button class="btn btn-s btn-sm mt12" onclick="showMo('mo-sp')">+ 講習追加</button></div></div>
+  <div class="expand-section"><div class="expand-hdr" onclick="toggleExpand(this)"><div class="expand-title">📎 その他</div><span class="expand-arrow">▼</span></div><div class="expand-body"><div id="extra-list"><div class="empty">ありません</div></div><button class="btn btn-s btn-sm mt12" onclick="showMo('mo-extra')">+ 追加</button></div></div>
+</div>
+
+<div id="page-aicoach" class="page">
+  <div class="page-hdr"><div class="page-title">👨‍🏫 AIコーチ</div></div>
+
+  <div class="card" style="border-color:var(--accent); background:#f4f7ff">
+    <div class="card-hdr"><span class="card-hdr-title" style="color:var(--accent)">♻️ 間違えた問題の「類題」自動生成</span></div>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:10px">間違えた問題の写真を撮ると、AIが思考プロセスを分析して「全く新しい類題」を作り、チャットに出題してくれます。</p>
+    <button class="btn btn-p btn-sm btn-full" onclick="document.getElementById('ruidai-upload-input').click()" id="btn-ruidai">📸 問題をスキャンして類題を作る</button>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-hdr-title">📊 今日のAI評価 ＆ 明日のタスク提案</span></div>
+    <div id="daily-coach-c">
+      <div class="empty">
+        <div class="empty-icon">📝</div>
+        <div class="empty-text">学習時間やタスクを記録してから評価ボタンを押してください</div>
+      </div>
+    </div>
+    <button class="btn btn-p btn-sm btn-full mt12" onclick="evalDaily()">💡 今日の学習をAIに評価してもらう</button>
+  </div>
+
+  <div class="card">
+    <div class="card-hdr"><span class="card-hdr-title">💬 あなた専属の塾講師に相談</span></div>
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="cb cb-ai">こんにちは！君の全学習状況、成績、予定などはすべて把握しています。悩みや質問があればいつでも相談してね！📚</div>
+    </div>
+    <div class="chat-input-row">
+      <textarea class="chat-inp" id="chat-in" placeholder="質問を入力... (Enterで送信)" rows="1" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();doChat()}"></textarea>
+      <button class="send-btn" onclick="doChat()">送信</button>
+    </div>
+  </div>
+  
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">💡 よくある質問</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <div class="flex-gap">
+        <button class="tag" onclick="askQ('早稲田・慶應の英語長文の傾向と対策')">早慶英語傾向</button>
+        <button class="tag" onclick="askQ('共通テスト国語（現代文・古文・漢文）の時間配分と攻略法')">国語時間配分</button>
+        <button class="tag" onclick="askQ('文系数学1A・2Bの頻出分野と効率的な勉強法')">文系数学対策</button>
+        <button class="tag" onclick="askQ('今日の勉強時間が少なかったです。どうリカバリーすればいいですか？')">リカバリー相談</button>
+        <button class="tag" onclick="askQ('駿台の予習と自分の問題集、どっちを優先すべき？')">予習の優先順位</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="page-settings" class="page">
+  <div class="page-hdr"><div class="page-title">⚙️ 設定</div></div>
+  
+  <div class="expand-section">
+    <div class="expand-hdr open" onclick="toggleExpand(this)"><div class="expand-title">👤 基本設定</div><span class="expand-arrow">▼</span></div>
+    <div class="expand-body open">
+      <div class="form-row"><label class="lbl">名前</label><input type="text" id="set-name" placeholder="例：山田 太郎"></div>
+      <div class="form-row"><label class="lbl">学年</label><select id="set-grade"><option>高校3年</option><option>高校2年</option><option>浪人1年</option><option>浪人2年</option></select></div>
+      <div class="form-row"><label class="lbl">二次試験日</label><input type="date" id="set-niji" value="2027-02-25"></div>
+      
+      <div class="form-row"><label class="lbl">Gemini APIキー（AI機能に必要）</label><input type="password" id="set-api-key" placeholder="APIキーを入力"></div>
+      <div class="form-row">
+        <label class="lbl">使用するAIモデル</label>
+        <select id="set-model">
+          <option value="gemini-2.5-flash">Gemini 2.5 Flash (最新・高性能・おすすめ)</option>
+          <option value="gemini-1.5-flash">Gemini 1.5 Flash (軽量・安定・エラー回避用)</option>
+        </select>
+      </div>
+      <button class="btn btn-p" onclick="saveSettings()">設定を保存する</button>
+      
+      <div class="divider"></div>
+      <button class="btn btn-s btn-sm" onclick="resetAllData()">🗑 全データをリセットする</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="ov" id="mo-uni" onclick="closeMo('mo-uni')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">🎓 志望校を追加</div><div class="form-row"><label class="lbl">大学名</label><input type="text" id="u-name"></div><div class="form-row"><label class="lbl">学部・学科</label><input type="text" id="u-dep"></div><div class="form-row"><label class="lbl">タイプ</label><select id="u-type"><option value="challenge">チャレンジ校</option><option value="main">第一志望</option><option value="safe">安全校</option></select></div><div class="g2 mt12"><button class="btn btn-p" onclick="addUni()">追加</button><button class="btn btn-s" onclick="closeMo('mo-uni')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-mock" onclick="closeMo('mo-mock')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">📊 模試を記録</div><div class="form-row"><label class="lbl">模試名</label><input type="text" id="m-name"></div><div class="form-row"><label class="lbl">受験日</label><input type="date" id="m-date"></div><div class="g2"><div class="form-row"><label class="lbl">英語偏差値</label><input type="number" id="m-en"></div><div class="form-row"><label class="lbl">国語偏差値</label><input type="number" id="m-jp"></div></div><div class="g2"><div class="form-row"><label class="lbl">数学偏差値</label><input type="number" id="m-ma"></div><div class="form-row"><label class="lbl">世界史偏差値</label><input type="number" id="m-hi"></div></div><div class="g2"><div class="form-row"><label class="lbl">政経偏差値</label><input type="number" id="m-pe"></div><div class="form-row"><label class="lbl">総合偏差値</label><input type="number" id="m-total"></div></div><div class="form-row"><label class="lbl">全体順位</label><input type="number" id="m-rank"></div><div class="g2 mt12"><button class="btn btn-p" onclick="addMock()">記録</button><button class="btn btn-s" onclick="closeMo('mo-mock')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-ev" onclick="closeMo('mo-ev')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">📅 予定を追加</div><div class="form-row"><label class="lbl">タイトル</label><input type="text" id="ev-title"></div><div class="form-row"><label class="lbl">日付</label><input type="date" id="ev-date"></div><div class="form-row"><label class="lbl">種類</label><select id="ev-type"><option value="exam">試験</option><option value="study">学習</option><option value="other">その他</option></select></div><div class="g2 mt12"><button class="btn btn-p" onclick="addEv()">追加</button><button class="btn btn-s" onclick="closeMo('mo-ev')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-task" onclick="closeMo('mo-task')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">✅ タスクを追加</div><div class="form-row"><label class="lbl">タスク内容</label><input type="text" id="task-text"></div><div class="g2 mt12"><button class="btn btn-p" onclick="addTask()">追加</button><button class="btn btn-s" onclick="closeMo('mo-task')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-study" onclick="closeMo('mo-study')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">⏱ 手動で学習時間を記録</div><div class="form-row"><label class="lbl">科目</label><select id="qs-subj"><option>英語</option><option>国語（現代文）</option><option>国語（古文）</option><option>国語（漢文）</option><option>数学1A</option><option>数学2B</option><option>数学C</option><option>世界史</option><option>政治経済</option><option>化学基礎</option><option>生物基礎</option><option>情報</option></select></div><div class="form-row"><label class="lbl">時間（分）</label><input type="number" id="qs-min"></div><div class="g2 mt12"><button class="btn btn-p" onclick="quickStudy()">記録</button><button class="btn btn-s" onclick="closeMo('mo-study')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-hw" onclick="closeMo('mo-hw')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">📝 宿題を追加</div><div class="form-row"><label class="lbl">科目</label><select id="hw-subj"><option>英語</option><option>国語（現代文）</option><option>国語（古文）</option><option>国語（漢文）</option><option>数学1A</option><option>数学2B</option><option>数学C</option><option>世界史</option><option>政治経済</option><option>化学基礎</option><option>生物基礎</option><option>情報</option></select></div><div class="form-row"><label class="lbl">内容</label><input type="text" id="hw-cont"></div><div class="form-row"><label class="lbl">提出日</label><input type="date" id="hw-due"></div><div class="g2 mt12"><button class="btn btn-p" onclick="addHw()">追加</button><button class="btn btn-s" onclick="closeMo('mo-hw')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-tt" onclick="closeMo('mo-tt')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">📚 授業を追加</div><div class="g2"><div class="form-row"><label class="lbl">曜日</label><select id="tt-day"><option>月</option><option>火</option><option>水</option><option>木</option><option>金</option><option>土</option></select></div><div class="form-row"><label class="lbl">時限</label><select id="tt-period"><option>1限</option><option>2限</option><option>3限</option><option>4限</option><option>5限</option></select></div></div><div class="form-row"><label class="lbl">科目名</label><input type="text" id="tt-subj"></div><div class="g2 mt12"><button class="btn btn-p" onclick="addTT()">追加</button><button class="btn btn-s" onclick="closeMo('mo-tt')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-score-target" onclick="closeMo('mo-score-target')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">🎯 科目別得点目標</div><div id="mo-score-content"></div><div class="g2 mt12"><button class="btn btn-p" onclick="saveScoreTargets()">保存</button><button class="btn btn-s" onclick="closeMo('mo-score-target')">キャンセル</button></div></div></div>
+
+<div class="ov" id="mo-mock-sched" onclick="closeMo('mo-mock-sched')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">📅 模試予定を追加</div><div class="form-row"><label class="lbl">模試名</label><input type="text" id="ms-name"></div><div class="form-row"><label class="lbl">日付</label><input type="date" id="ms-date"></div><div class="g2 mt12"><button class="btn btn-p" onclick="addMockSched()">追加</button><button class="btn btn-s" onclick="closeMo('mo-mock-sched')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-sp" onclick="closeMo('mo-sp')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">🌟 講習・イベント追加</div><div class="form-row"><label class="lbl">名称</label><input type="text" id="sp-name"></div><div class="g2"><div class="form-row"><label class="lbl">開始日</label><input type="date" id="sp-s"></div><div class="form-row"><label class="lbl">終了日</label><input type="date" id="sp-e"></div></div><div class="form-row"><label class="lbl">ステータス</label><select id="sp-st"><option>申込前</option><option>申込済</option><option>受講中</option><option>完了</option></select></div><div class="g2 mt12"><button class="btn btn-p" onclick="addSp()">追加</button><button class="btn btn-s" onclick="closeMo('mo-sp')">キャンセル</button></div></div></div>
+<div class="ov" id="mo-extra" onclick="closeMo('mo-extra')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title">📎 その他追加</div><div class="form-row"><label class="lbl">タイトル</label><input type="text" id="extra-title"></div><div class="form-row"><label class="lbl">日付</label><input type="date" id="extra-date"></div><div class="form-row"><label class="lbl">メモ</label><input type="text" id="extra-note"></div><div class="g2 mt12"><button class="btn btn-p" onclick="addExtra()">追加</button><button class="btn btn-s" onclick="closeMo('mo-extra')">キャンセル</button></div></div></div>
+
+<input type="file" id="ai-ocr-input" accept="image/*,.pdf" style="display:none" onchange="handleFileUpload(event)">
+<input type="file" id="note-upload-input" accept="image/*,.pdf" style="display:none" onchange="scanNote(event)"><div class="ov" id="mo-day-detail" onclick="closeMo('mo-day-detail')"><div class="mo" onclick="event.stopPropagation()"><div class="mo-title" id="day-detail-title" style="margin-bottom:12px;">予定</div><div id="day-detail-content" style="margin-bottom:16px;"></div><div class="g2 mt12"><button class="btn btn-s" style="grid-column: span 2;" onclick="closeMo('mo-day-detail')">閉じる</button></div></div></div>
+<input type="file" id="ruidai-upload-input" accept="image/*,.pdf" style="display:none" onchange="generateRuidai(event)">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore-compat.js"></script>
+<script>
+// ============================================================
+// CORE ARCHITECTURE & UTILITIES
+// ============================================================
+
+// 🛡️ XSS防止用エスケープ関数
+const esc = (s) => {
+  if (s == null) return '';
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+};
+
+// 📅 日付管理モジュール（タイムゾーンの脆弱性を排除）
+const DateManager = {
+  getTodayStr: (date = new Date()) => {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  },
+  // 'YYYY-MM-DD' を安全にローカルのDateオブジェクトに変換（T00:00:00等のハックを排除）
+  parseSafe: (dateStr) => {
+    if (!dateStr) return new Date();
+    const parts = dateStr.split('-');
+    if (parts.length !== 3) return new Date();
+    return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+  },
+  daysBetween: (targetDateStr) => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const target = DateManager.parseSafe(targetDateStr);
+    return Math.ceil((target - today) / 864e5);
+  },
+  formatHours: (min) => {
+    if (isNaN(min) || min <= 0) return '0m';
+    const h = Math.floor(min / 60);
+    const m = min % 60;
+    if (h === 0) return m + 'm';
+    if (m === 0) return h + 'h';
+    return h + 'h' + m + 'm';
+  },
+  formatDays: (d) => d > 0 ? d + '日' : d === 0 ? '今日!' : '終了'
+};
+
+// ============================================================
+// STATE & SYNC ENGINE
+// ============================================================
+const defaultS = {
+  version: 1, 
+  userName: '', userGrade: '高校3年', nijiDate: '2027-02-25',
+  unis: [], mocks: [], events: [],
+  studyTime: {'英語':0,'国語（現代文）':0,'国語（古文）':0,'国語（漢文）':0,'数学1A':0,'数学2B':0,'数学C':0,'世界史':0,'政治経済':0,'化学基礎':0,'生物基礎':0,'情報':0},
+  weekdayTime: [0,0,0,0,0,0,0], monthlyTime: [0,0,0,0,0,0,0,0,0,0,0,0],
+  dailyLogs: {}, totalMinutes: 0, streak: 0, tasks: [],
+  scoreTargets: {
+    '英語（R+L）':{current:0,target:160}, '国語':{current:0,target:150}, '数学1A':{current:0,target:70},
+    '数学2B':{current:0,target:60}, '数学C':{current:0,target:50}, '世界史B':{current:0,target:85},
+    '政治経済':{current:0,target:80}, '化学基礎':{current:0,target:40}, '生物基礎':{current:0,target:40}, '情報':{current:0,target:70},
+  },
+  calMonth: new Date(), weekOffset: 0, timerLogs: [], timetable: {}, homework: [],
+  mockSchedule: [], specials: [], extras: [], repeatEvents: [],
+  chatHistory: [], sabotageCount: 0, notes: [], 
+  heatmapData: {
+    math: {topics:['数IA整数','数IA確率','数IA図形','数IIB微積','数IIB数列','数IIB三角','数C複素数','数C曲線','数C行列','全範囲演習','時間管理','計算ミス'],levels:[2,2,2,2,2,2,2,2,2,2,2,2]},
+    eng: {topics:['長文読解','英作文（自由）','英作文（和文英訳）','文法','語彙','リスニング','要約問題','整序問題','空所補充','内容一致','発音・アクセント','速読力'],levels:[2,2,2,2,2,2,2,2,2,2,2,2]},
+    history: {topics:['古代オリエント','ギリシャ・ローマ','中国王朝','イスラーム','ヨーロッパ中世','大航海時代','近代ヨーロッパ','産業革命','帝国主義','二次大戦','戦後国際','現代史'],levels:[2,2,2,2,2,2,2,2,2,2,2,2]},
+  },
+  aiCoachLog: { dailyEvalHtml: '', lastEvalDate: '', weeklyRepHtml: '', lastWeeklyDate: '', history: [] },
+  cachedScoring: '', cachedTrend: '', lastAppOpenDate: DateManager.getTodayStr()
+};
+
+const Store = {
+  safeState: (newState) => {
+    const m = JSON.parse(JSON.stringify(defaultS));
+    if (!newState) return m;
+    for (let k in newState) {
+      if (Array.isArray(newState[k])) { m[k] = newState[k]; }
+      else if (newState[k] !== null && typeof newState[k] === 'object' && m[k]) { Object.assign(m[k], newState[k]); }
+      else { m[k] = newState[k]; }
+    }
+    if (typeof m.totalMinutes !== 'number') m.totalMinutes = 0;
+    if (typeof m.sabotageCount !== 'number') m.sabotageCount = 0;
+    return m;
+  },
+  loadLocal: () => {
+    try { 
+      const saved = localStorage.getItem('jukenAppData2027'); 
+      return saved ? Store.safeState(JSON.parse(saved)) : Store.safeState(null);
+    } catch(e) { return Store.safeState(null); }
+  }
+};
+
+let S = Store.loadLocal();
+S.calMonth = S.calMonth ? new Date(S.calMonth) : new Date();
+let evalCalMonth = new Date();
+
+const initTodayStr = DateManager.getTodayStr();
+if (S.lastAppOpenDate !== initTodayStr) {
+  S.tasks = S.tasks.filter(t => !t.done);
+  S.lastAppOpenDate = initTodayStr;
+}
+
+// ============================================================
+// FIREBASE DATABASE SERVICE（localStorage自動フォールバック付き）
+// ============================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyAqvY2gfztJvOsyxPnrfw11nAD8FocvNgU", authDomain: "juken2027-63058.firebaseapp.com",
+  projectId: "juken2027-63058", storageBucket: "juken2027-63058.firebasestorage.app",
+  messagingSenderId: "476160146486", appId: "1:476160146486:web:81461a827d2e3a50f1ec97"
+};
+
+const generateId = () => 'id_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+const lsSave = () => { try { localStorage.setItem('jukenAppData2027', JSON.stringify(S)); } catch(e){} };
+
+let db = null;
+const DOC_ID = "perfect_sync_data_2027";
+
+// Firebase初期化（失敗してもアプリは動く）
+try {
+  if (typeof firebase !== 'undefined') {
+    if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    console.log('✅ Firebase接続成功 - クラウド同期が有効です');
+  }
+} catch(e) {
+  console.warn('Firebase初期化失敗、ローカルモードで動作:', e.message);
+}
+
+const DbService = {
+  setMainProfile: async () => {
+    lsSave();
+    if (!db) return;
+    const p = { ...S };
+    ['unis','mocks','events','tasks','timerLogs','notes','chatHistory','homework','mockSchedule','specials','extras','dailyLogs'].forEach(k => delete p[k]);
+    try { await db.collection('appData').doc(DOC_ID).set(p); } catch(e){}
+  },
+  set: async (col, item) => {
+    if (!item.id) item.id = generateId();
+    lsSave();
+    if (!db) return;
+    try { await db.collection('appData').doc(DOC_ID).collection(col).doc(item.id.toString()).set(item); } catch(e){}
+  },
+  del: async (col, id) => {
+    lsSave();
+    if (!db) return;
+    try { await db.collection('appData').doc(DOC_ID).collection(col).doc(id.toString()).delete(); } catch(e){}
+  },
+  setDailyLog: async (dKey) => {
+    lsSave();
+    if (!db) return;
+    try { await db.collection('appData').doc(DOC_ID).collection('dailyLogs').doc(dKey).set(S.dailyLogs[dKey]); } catch(e){}
+  },
+  migrateLocalData: async () => {
+    if (!db) return;
+    const local = localStorage.getItem('jukenAppData2027');
+    if (!local || localStorage.getItem('migrated_to_split_db_final') === 'true') return;
+    const oldS = Store.safeState(JSON.parse(local));
+    Object.assign(S, oldS);
+    S.calMonth = S.calMonth ? new Date(S.calMonth) : new Date();
+    await DbService.setMainProfile();
+    const cols = ['tasks','events','unis','mocks','timerLogs','notes','chatHistory','homework','mockSchedule','specials','extras'];
+    for (const col of cols) {
+      if (S[col]) for (const item of S[col]) {
+        if (!item.id) item.id = generateId();
+        if (col==='chatHistory' && !item.timestamp) item.timestamp = Date.now() + Math.random();
+        await DbService.set(col, item);
+      }
+    }
+    if (S.dailyLogs) for (const dKey in S.dailyLogs) await DbService.setDailyLog(dKey);
+    localStorage.setItem('migrated_to_split_db_final', 'true');
+  }
+};
+
+let unsubscribes = [];
+const initRealtimeSync = () => {
+  if (!db) return;
+  unsubscribes.forEach(u => u()); unsubscribes = [];
+  unsubscribes.push(db.collection('appData').doc(DOC_ID).onSnapshot(doc => {
+    if (doc.exists) {
+      const data = doc.data();
+      Object.keys(data).forEach(k => {
+        if (!Array.isArray(S[k]) && k !== 'dailyLogs')
+          S[k] = (data[k] && typeof data[k].toDate === 'function') ? data[k].toDate() : data[k];
+      });
+      refreshAllViews();
+    }
+  }));
+  ['tasks','events','unis','mocks','timerLogs','notes','chatHistory','homework','mockSchedule','specials','extras'].forEach(col => {
+    unsubscribes.push(db.collection('appData').doc(DOC_ID).collection(col).onSnapshot(snap => {
+      S[col] = snap.docs.map(d => d.data());
+      if (col === 'chatHistory') S[col].sort((a,b) => (a.timestamp||0) - (b.timestamp||0));
+      if (col === 'notes') S[col].sort((a,b) => b.id - a.id);
+      refreshAllViews();
+    }));
+  });
+  unsubscribes.push(db.collection('appData').doc(DOC_ID).collection('dailyLogs').onSnapshot(snap => {
+    S.dailyLogs = {};
+    snap.docs.forEach(d => { S.dailyLogs[d.id] = d.data(); });
+    refreshAllViews();
+  }));
+};
+
+(async () => { await DbService.migrateLocalData(); initRealtimeSync(); })();
+
+let lastSavedProfileStr = JSON.stringify(S);
+let lastRenderedDate = DateManager.getTodayStr(); 
+
+setInterval(() => {
+  const todayStr = DateManager.getTodayStr();
+  if (todayStr !== lastRenderedDate) {
+     lastRenderedDate = todayStr;
+     S.tasks.forEach(t => { if(t.done) DbService.del('tasks', t.id); });
+     S.lastAppOpenDate = todayStr;
+     DbService.setMainProfile();
+     refreshAllViews();
+  }
+  const p = { ...S };
+  ['unis', 'mocks', 'events', 'tasks', 'timerLogs', 'notes', 'chatHistory', 'homework', 'mockSchedule', 'specials', 'extras', 'dailyLogs'].forEach(k => delete p[k]);
+  const tempStr = JSON.stringify(p);
+  if (tempStr !== lastSavedProfileStr) {
+    lastSavedProfileStr = tempStr;
+    DbService.setMainProfile(); 
+    localStorage.setItem('jukenAppData2027', JSON.stringify(S)); 
+  }
+}, 5000);
+
+// ============================================================
+// AI SERVICE & DATA LOGIC
+// ============================================================
+const AiService = {
+  call: async (prompt, system, fileData = null, forceJson = false, useSearch = false, history = []) => {
+    const apiKey = document.getElementById('set-api-key')?.value || localStorage.getItem('geminiApiKey') || '';
+    if (!apiKey) throw new Error('⚙️設定タブからGemini APIキーを入力してください。');
+    const model = document.getElementById('set-model')?.value || localStorage.getItem('geminiModel') || 'gemini-1.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+    
+    const contents = [...history];
+    const parts = [{ text: prompt }];
+    if (fileData) parts.push({ inlineData: { mimeType: fileData.mimeType, data: fileData.base64 } });
+    contents.push({ role: "user", parts: parts });
+
+    const payload = { systemInstruction: { parts: [{ text: system }] }, contents: contents };
+    if (useSearch) payload.tools = [{ googleSearch: {} }];
+    if (forceJson && !useSearch) payload.generationConfig = { responseMimeType: "application/json" };
+    
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if (!res.ok) {
+      if (res.status === 429) throw new Error('APIの利用制限（1分間の回数オーバー）です。約1分ほど待ってからもう一度試してください🙏');
+      throw new Error(`APIエラー: ${res.status}`);
+    }
+    const data = await res.json();
+    if (!data.candidates || data.candidates.length === 0) throw new Error('AIからの回答が空でした。');
+    return data.candidates[0].content.parts[0].text;
+  },
+  extractJson: (text) => {
+    try {
+      let cleanText = text.replace(/```json|```/gi, '').trim();
+      const match = cleanText.match(/\{[\s\S]*\}|\[[\s\S]*\]/);
+      if (match) return JSON.parse(match[0]);
+      return JSON.parse(cleanText);
+    } catch (e) { throw new Error('AIがデータを正しく作成できませんでした。'); }
+  }
+};
+
+const getBase64 = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader(); reader.readAsDataURL(file);
+  reader.onload = () => resolve(reader.result.split(',')[1]); reader.onerror = error => reject(error);
+});
+
+const stripHtml = (html) => { let tmp = document.createElement("DIV"); tmp.innerHTML = html; return tmp.textContent || tmp.innerText || ""; };
+const getTodayMinutes = () => S.dailyLogs[DateManager.getTodayStr()]?.total || 0;
+
+const calcStreak = () => {
+  let streak = 0; const todayStr = DateManager.getTodayStr(); 
+  let cd = DateManager.parseSafe(todayStr);
+  if (!(S.dailyLogs[DateManager.getTodayStr(cd)]?.total > 0)) cd.setDate(cd.getDate() - 1);
+  for(let i=0; i<730; i++) {
+     if(S.dailyLogs[DateManager.getTodayStr(cd)]?.total > 0) { streak++; cd.setDate(cd.getDate() - 1); } 
+     else break;
+  }
+  return streak;
+};
+
+// ============================================================
+// UI LOGIC & GLOBAL EXPORTS (DO NOT DELETE EXISTING FUNCTIONS)
+// ============================================================
+const refreshAllViews = () => {
+  const activeId = document.querySelector('.page.active')?.id;
+  const isTyping = document.activeElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+
+  if (activeId !== 'page-settings' || !isTyping) renderSettings();
+  renderHome(); renderCal(); renderWeek(); renderHeatmaps(); renderScoreTargetSettings();
+  renderUniList(); renderTT(); renderHwList(); renderNotes();
+  if (activeId !== 'page-aicoach' || !isTyping) renderChat();
+  renderCoachHistory(); renderMockCalList(); renderMockRecTbl(); renderSpList(); renderExtraList(); renderTimerLog();
+  
+  if (activeId === 'page-analytics') initAllCharts();
+  
+  const el = document.getElementById('daily-coach-c'); 
+  if (el && (activeId !== 'page-aicoach' || !isTyping)) {
+     const todayStr = DateManager.getTodayStr();
+     if (S.aiCoachLog.lastEvalDate === todayStr && S.aiCoachLog.dailyEvalHtml) {
+         el.innerHTML = S.aiCoachLog.dailyEvalHtml;
+     } else {
+         el.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">学習時間やタスクを記録してから評価ボタンを押してください</div></div>';
+     }
+  }
+};
+
+window.resetAllData = () => {
+  if (confirm("本当にすべてのデータを削除して初期化しますか？この操作は元に戻せません。")) {
+    localStorage.removeItem('jukenAppData2027'); localStorage.removeItem('migrated_to_split_db_final');
+    if (db) { try { db.collection("appData").doc(DOC_ID).delete().then(() => location.reload()).catch(() => location.reload()); } catch(e) { location.reload(); } }
+    else { location.reload(); }
+  }
+};
+
+const getComprehensiveContext = () => {
+  const kd = DateManager.daysBetween('2027-01-16'), nd = DateManager.daysBetween(S.nijiDate || '2027-02-25');
+  const userInfo = `名前:${S.userName||'未設定'}, 学年:${S.userGrade||'高校3年'}, 二次試験:${S.nijiDate}(残り${nd}日), 共通テスト残り${kd}日`;
+  const studyStats = `総学習:${DateManager.formatHours(S.totalMinutes)}, 今日:${DateManager.formatHours(getTodayMinutes())}, 継続:${calcStreak()}日`;
+  const targets = Object.keys(S.scoreTargets).map(k => `${k}(目標${S.scoreTargets[k].target}/現在${S.scoreTargets[k].current})`).join(', ');
+  const doneTasks = S.tasks.filter(t=>t.done).map(t=>t.text).join('、') || 'なし';
+  const leftTasks = S.tasks.filter(t=>!t.done).map(t=>t.text).join('、') || 'なし';
+  const todayStr = DateManager.getTodayStr();
+  const todayTimerLogs = S.timerLogs.filter(l => l.date === todayStr).map(l=>`[${l.time}] ${l.subj}:${l.min}分`).join(', ') || 'なし';
+  const sabotage = `サボり検知累計:${S.sabotageCount}回`;
+  const thirtyDaysAgo = new Date(); thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+  const thirtyDaysAgoStr = DateManager.getTodayStr(thirtyDaysAgo);
+  const recentEvents = S.events.filter(e => e.date >= thirtyDaysAgoStr).map(e => `[${e.date}] ${e.title}(${e.type})`).join(', ') || 'なし';
+  const recentEvals = S.aiCoachLog.history.slice(0, 5).map(h => `[${h.date}] ランク${h.rank}: ${h.comment}`).join(' | ') || 'なし';
+  const currentSim = calcSimScores();
+  const v = id => +(document.getElementById(id)?.value||0);
+  const simScores = `英語${v('s-en')}, 国語${v('s-jp')}, 数学${v('s-ma')}, 世界史${v('s-hi')}, 政経${v('s-pe')}, 化学基礎${v('s-ch')}, 生物基礎${v('s-bi')}, 情報${v('s-in')} (合計${currentSim.total}/${currentSim.max}点, ${currentSim.pct}%)`;
+  const unis = S.unis.map(u => `${u.name}(${u.dep}, ${u.type}): 合格可能性${u.prob||'-'}%, ${u.aiInfo||'AI検索情報なし'}`).join('\n') || 'なし';
+  const scoringInfo = S.cachedScoring ? stripHtml(S.cachedScoring).replace(/\n/g, ' ') : "なし";
+  const trendInfo = S.cachedTrend ? stripHtml(S.cachedTrend).replace(/\n/g, ' ') : "なし";
+  const dailyLogKeys = Object.keys(S.dailyLogs).sort();
+  const recentDailyLogs = dailyLogKeys.slice(-30).map(d => {
+    const lg = S.dailyLogs[d];
+    return `[${d}] 計${lg.total}分(${Object.keys(lg.subjects).map(s => `${s}:${lg.subjects[s]}分`).join(',')})`;
+  }).join('\n') || 'なし';
+  const recentMocks = S.mocks.slice(-3).map(m => `[${m.date}] ${m.name}: 総合偏差値${m.total}, 順位${m.rank}, 英${m.en} 国${m.jp} 数${m.ma} 世${m.hi} 政${m.pe}`).join('\n') || 'なし';
+  const getHmStr = (subj) => S.heatmapData[subj].topics.map((t,i) => `${t}(Lv${S.heatmapData[subj].levels[i]})`).join(', ');
+  const heatmapDetails = `数学: ${getHmStr('math')}\n英語: ${getHmStr('eng')}\n世界史: ${getHmStr('history')}`;
+  const recentNotes = S.notes.slice(0, 5).map(n => `[${n.date}] タイトル:${n.title}, 要約:${n.summary}, キーワード:${(n.keywords||[]).join(',')}, 本文:${n.text}`).join('\n') || 'なし';
+  const allTimetable = Object.keys(S.timetable).map(day => `${day}曜: ` + Object.keys(S.timetable[day]).map(p => `${p}-${S.timetable[day][p]}`).join(', ')).join(' | ') || 'なし';
+  const sevenDaysAgo = new Date(); sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+  const sevenDaysAgoStr = DateManager.getTodayStr(sevenDaysAgo);
+  const recentHomework = S.homework.filter(h => !h.done || (h.due && h.due >= sevenDaysAgoStr)).map(h => `${h.subj}:${h.cont}(期日${h.due||'なし'}, ${h.done?'完了':'未完了'})`).join('\n') || 'なし';
+  const mockSched = S.mockSchedule.map(m => `[${m.date}] ${m.name}`).join(', ') || 'なし';
+  const specials = S.specials.map(s => `${s.name}(${s.start}〜${s.end}, ${s.status})`).join(', ') || 'なし';
+  const recentExtras = S.extras.slice(-10).map(e => `[${e.date}] ${e.title}: ${e.note}`).join('\n') || 'なし';
+
+  return `【1. 基本情報】${userInfo}\n【学習状況】${studyStats}\n【目標】${targets}\n【今日のタスク】完了:[${doneTasks}] 未完了:[${leftTasks}]\n【2. タイマー学習記録】今日:[${todayTimerLogs}] / ${sabotage}\n【3. 直近予定】${recentEvents}\n【過去AI評価】${recentEvals}\n【4. 志望校】${simScores}\n${unis}\n【配点】${scoringInfo}\n【傾向】${trendInfo}\n【5. 履歴】\n${recentDailyLogs}\n【模試】\n${recentMocks}\n【苦手ヒートマップ】\n${heatmapDetails}\n【6. ノート】\n${recentNotes}\n【時間割】${allTimetable}\n【宿題】\n${recentHomework}\n【模試予定】${mockSched}\n【特別講習】${specials}\n【その他】\n${recentExtras}`;
+};
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && typeof window.T !== 'undefined' && window.T.running) {
+    S.sabotageCount = (S.sabotageCount || 0) + 1;
+    DbService.setMainProfile();
+    alert(`⚠️ 警告：タイマー作動中に別の画面（アプリ）を開きましたね！\nサボり検知として記録されました。（現在累計: ${S.sabotageCount}回）`);
+    refreshAllViews();
+  }
+});
+
+// 各種エクスポート・グローバルバインディング
+window.handleFileUpload = async (event) => {
+  const file = event.target.files[0]; if (!file) return;
+  const btn = document.getElementById('btn-ocr'); const originalText = btn.textContent;
+  btn.textContent = '⏳ 解析・文字化け修正中...'; btn.disabled = true;
+  try {
+    const base64 = await getBase64(file); const mimeType = file.type;
+    const sys = "あなたは優秀なデータ入力AIです。JSON形式のみを出力してください。";
+    const pr = `添付された画像またはPDF（模試の成績表、学習ノート、勉強アプリのスクショ等）を読み取り、以下のどちらかのJSON形式で出力して。\n⚠️重要: 画像内の文字が不鮮明、手書きで読みにくい、またはOCRのミスがある場合でも、受験用語や一般的な文脈から推測して文字化けを自動で修正・補完して正確なデータにすること。\n駿台のノートの場合は講師によってクセがあるから注意して読んでね。字が汚いかもしれないけどなんとか読んでね。\n\n【学習記録の場合】\n{"type": "study", "data": [{"subj": "英語", "min": 120}, {"subj": "数学1A", "min": 60}]}\n※科目は[英語, 国語（現代文）, 国語（古文）, 国語（漢文）, 数学1A, 数学2B, 数学C, 世界史, 政治経済, 化学基礎, 生物基礎, 情報]から最も近いものを選択。\n\n【模試成績の場合】\n{"type": "mock", "data": {"name": "模試名", "en": 65, "jp": 60, "ma": 70, "hi": 50, "pe": 0, "total": 60, "rank": 1500}}\n※各科目の偏差値を数値で。不明な場合は0。必ずJSONのみを出力すること。`;
+    const raw = await AiService.call(pr, sys, {base64, mimeType}, true, false);
+    const res = AiService.extractJson(raw);
+    if (res.type === 'study') {
+      let msg = ''; res.data.forEach(d => { if (d.min > 0) { recordStudy(d.subj, d.min, DateManager.getTodayStr()); msg += `${d.subj}: ${d.min}分\n`; } });
+      alert(msg ? '📸 学習記録を追加し修正しました！\n\n' + msg : '読み取れる記録がありませんでした。');
+    } else if (res.type === 'mock') {
+      const mockObj = { id: generateId(), name: res.data.name || 'AI読取模試', date: DateManager.getTodayStr(), en: res.data.en||0, jp: res.data.jp||0, ma: res.data.ma||0, hi: res.data.hi||0, pe: res.data.pe||0, total: res.data.total||0, rank: res.data.rank||0 };
+      S.mocks.push(mockObj); DbService.set('mocks', mockObj);
+      alert(`📸 模試成績を追加・修正しました！\n\n${res.data.name}\n総合偏差値: ${res.data.total}`);
+    }
+    initAllCharts(); renderHome(); refreshAllViews();
+  } catch(e) { alert('❌ 読み取り失敗: ' + e.message); } finally { btn.textContent = originalText; btn.disabled = false; event.target.value = ''; }
+};
+
+window.scanNote = async (event) => {
+  const file = event.target.files[0]; if (!file) return;
+  const btn = document.getElementById('btn-scan-note'); const originalText = btn.textContent;
+  btn.textContent = '⏳ インデックス作成中...'; btn.disabled = true;
+  try {
+    const base64 = await getBase64(file); const mimeType = file.type;
+    const sys = "あなたは優秀な板書・ノート整理AIです。JSONのみを出力します。";
+    const pr = `添付されたノートや板書の画像を読み取り、内容を要約して検索可能なインデックスを作成してください。\n⚠️重要: 駿台のノートの場合は講師によって特有のクセがあるから注意して読み取ってね。また、字が汚いかもしれないけど文脈から推測してなんとか読んでね。\n出力形式（JSON）: {"title":"ノートのメインテーマ(15文字以内)", "summary":"内容の要約(50文字程度)", "keywords":["重要単語1","重要単語2","重要単語3"], "text":"読み取った主なテキスト(100字程度)"}`;
+    const raw = await AiService.call(pr, sys, {base64, mimeType}, true, false);
+    const res = AiService.extractJson(raw);
+    const noteObj = { id: Date.now(), date: DateManager.getTodayStr(), title: res.title, summary: res.summary, keywords: res.keywords || [], text: res.text };
+    S.notes.unshift(noteObj); DbService.set('notes', noteObj);
+    alert('📚 ノートをAIが整理して保存しました！'); renderNotes();
+  } catch(e) { alert('❌ ノート整理失敗: ' + e.message); } finally { btn.textContent = originalText; btn.disabled = false; event.target.value = ''; }
+};
+
+window.deleteNote = (idStr) => { DbService.del('notes', idStr); S.notes = S.notes.filter(x => x.id.toString() !== idStr.toString()); renderNotes(); };
+
+const renderNotes = () => {
+  const el = document.getElementById('note-list'); const q = (document.getElementById('note-search')?.value||'').toLowerCase();
+  if(!el) return; if (!S.notes || S.notes.length===0) { el.innerHTML = '<div class="empty">ノートがありません</div>'; return; }
+  const filtered = S.notes.filter(n => n.title.toLowerCase().includes(q) || n.summary.toLowerCase().includes(q) || (n.keywords||[]).some(k=>k.toLowerCase().includes(q)) || n.text.toLowerCase().includes(q));
+  if (filtered.length === 0) { el.innerHTML = '<div class="empty">一致するノートが見つかりません</div>'; return; }
+  el.innerHTML = filtered.map(n => `<div class="note-item"><div class="flex-between" style="margin-bottom:4px"><strong style="font-size:14px">${esc(n.title)}</strong><span class="muted" style="font-size:11px">${esc(n.date)}</span></div><div style="font-size:12px;margin-bottom:6px">${esc(n.summary)}</div><div>${(n.keywords||[]).map(k=>`<span class="note-tag">${esc(k)}</span>`).join('')}</div><div style="font-size:11px;color:var(--muted);margin-top:6px;background:var(--bg);padding:6px;border-radius:4px;border:1px solid var(--border)">📝 ${esc(n.text)}...</div><button class="btn btn-s btn-sm mt8" onclick="deleteNote('${n.id}')">削除</button></div>`).join('');
+};
+
+window.generateRuidai = async (event) => {
+  const file = event.target.files[0]; if (!file) return;
+  const btn = document.getElementById('btn-ruidai'); const originalText = btn.textContent;
+  btn.textContent = '⏳ 思考プロセスを分析・類題作成中...'; btn.disabled = true;
+  try {
+    const base64 = await getBase64(file); const mimeType = file.type;
+    const sys = "あなたは優秀な予備校講師です。マークダウン形式で回答してください。";
+    const pr = `添付された画像は、生徒が間違えた問題やノートです。\n⚠️重要: 手書きの場合、字が汚いかもしれないけどなんとか読んでね。駿台の板書やノートが含まれる場合、講師によってクセがあるから注意して読み取ってね。\n以下の3点を行ってください。\n1. この問題の「どこで躓きやすいか」「どういう思考プロセスが必要か」を簡潔に解説。\n2. その思考プロセスを使って解ける、全く新しい「オリジナルの類題」を1問作成。\n3. その類題の「解答と解説」を記述。`;
+    const raw = await AiService.call(pr, sys, {base64, mimeType}, false, false);
+    const aiCoachBtn = Array.from(document.querySelectorAll('.nav-btn')).find(b => b.textContent.includes('AIコーチ'));
+    if (aiCoachBtn) window.showPage('aicoach', aiCoachBtn);
+    if(!S.chatHistory) S.chatHistory = [];
+    const msg1 = { id: generateId(), role: 'user', text: '📸 間違えた問題の画像を送信しました。類題を作ってください。', timestamp: Date.now() };
+    const msg2 = { id: generateId(), role: 'ai', text: raw, timestamp: Date.now() + 1 };
+    S.chatHistory.push(msg1, msg2); DbService.set('chatHistory', msg1); DbService.set('chatHistory', msg2); renderChat();
+  } catch(e) { alert('❌ 類題作成失敗: ' + e.message); } finally { btn.textContent = originalText; btn.disabled = false; event.target.value = ''; }
+};
+
+window.evalDaily = async (manual = true) => {
+  const el = document.getElementById('daily-coach-c'); if (!el) return;
+  const todayStr = DateManager.getTodayStr();
+  if (!manual) {
+    if (S.aiCoachLog.lastEvalDate === todayStr && S.aiCoachLog.dailyEvalHtml) { el.innerHTML = S.aiCoachLog.dailyEvalHtml; } 
+    else { el.innerHTML = '<div class="empty"><div class="empty-icon">📝</div><div class="empty-text">学習時間やタスクを記録してから評価ボタンを押してください</div></div>'; }
+    return;
+  }
+  el.innerHTML = '<div class="empty">🔍 先生が全データを分析中...</div>';
+  const ctx = getComprehensiveContext();
+  const sys = "あなたは受験生の専属塾講師AIです。回答はJSON形式のみで出力してください。余計な文章は不要です。";
+  const pr = `以下の生徒の全データに基づき、今日の評価をS,A,B,C,Dで判定し、未完了タスクの引き継ぎや苦手克服、明日の予定を考慮して明日のタスク提案を含む助言をJSONで作成して。サボりが多い場合は厳しく指導して。\n\n${ctx}\n\n形式: {"rank":"S","comment":"評価コメント(80字)","tomorrow_tasks":["提案1","提案2"]}`;
+  try {
+    const raw = await AiService.call(pr, sys, null, true, false); const data = AiService.extractJson(raw);
+    const html = `<div class="row" style="align-items:flex-start;border-bottom:none;padding:0"><div class="rank-badge rank-${esc(data.rank)}">${esc(data.rank)}</div><div style="flex:1;margin-left:12px"><div style="font-size:13px;line-height:1.5;margin-bottom:8px">${esc(data.comment)}</div><div style="font-size:12px;color:var(--muted);font-weight:700">💡 明日の提案タスク</div><ul style="font-size:12px;margin-left:20px;margin-top:4px">${data.tomorrow_tasks.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></div>`;
+    el.innerHTML = html; S.aiCoachLog.dailyEvalHtml = html; S.aiCoachLog.lastEvalDate = todayStr;
+    const existingIdx = S.aiCoachLog.history.findIndex(h => h.date === todayStr);
+    const historyItem = { date: todayStr, rank: data.rank, comment: data.comment };
+    if (existingIdx >= 0) { S.aiCoachLog.history[existingIdx] = historyItem; } else { S.aiCoachLog.history.unshift(historyItem); }
+    DbService.setMainProfile(); renderCoachHistory();
+  } catch(e) { el.innerHTML = `<div class="empty" style="color:var(--a2)">エラー: ${esc(e.message)}</div>`; }
+};
+
+window.genAIReport = async () => {
+  const el = document.getElementById('weekly-rep'); if(!el) return;
+  el.innerHTML = '<div class="empty">🔍 先生が今週のデータを分析中...</div>';
+  try {
+    const ctx = getComprehensiveContext();
+    const pr = `以下の生徒の全データに基づき、今週の学習状況を全体的に評価し、来週に向けてのモチベーションが上がるアドバイスをMarkdown形式で短く書いてください。\n\n${ctx}`;
+    const raw = await AiService.call(pr, "あなたは受験生の専属塾講師AIです。", null, false, false);
+    const html = raw
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/^#{3}\s(.+)$/gm,'<strong style="font-size:13px;color:var(--muted)">$1</strong>')
+      .replace(/^#{2}\s(.+)$/gm,'<strong style="font-size:14px">$1</strong>')
+      .replace(/^#{1}\s(.+)$/gm,'<strong style="font-size:15px">$1</strong>')
+      .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+      .replace(/\*(.+?)\*/g,'<em>$1</em>')
+      .replace(/^[-・]\s(.+)$/gm,'<span style="display:block;padding-left:12px">・$1</span>')
+      .replace(/\n/g,'<br>');
+    el.innerHTML = html; S.aiCoachLog.weeklyRepHtml = html; DbService.setMainProfile();
+  } catch(e) { el.innerHTML = `<div class="empty" style="color:var(--a2)">エラー: ${esc(e.message)}</div>`; }
+};
+
+const renderChat = (loadingTid = null) => {
+  const el = document.getElementById('chat-msgs'); if (!el) return;
+  if (!S.chatHistory || S.chatHistory.length === 0) { el.innerHTML = '<div class="cb cb-ai">こんにちは！君の全学習状況、成績、予定などはすべて把握しています。悩みや質問があればいつでも相談してね！📚</div>'; return; }
+  let html = S.chatHistory.map(m => `<div class="cb cb-${m.role}">${esc(m.text).replace(/\n/g, '<br>')}</div>`).join('');
+  if (loadingTid) html += `<div class="cb cb-ai" id="${loadingTid}">考え中...</div>`;
+  el.innerHTML = html; el.scrollTop = el.scrollHeight;
+};
+
+window.doChat = async () => {
+  const inp = document.getElementById('chat-in'); const msg = inp.value.trim(); if (!msg) return;
+  inp.value = ''; if(!S.chatHistory) S.chatHistory = []; 
+  const apiHistory = S.chatHistory.map(h => ({ role: h.role === 'ai' ? 'model' : 'user', parts: [{ text: h.text }] }));
+  const userMsg = { id: generateId(), role: 'user', text: msg, timestamp: Date.now() };
+  S.chatHistory.push(userMsg); DbService.set('chatHistory', userMsg);
+  const tid = 't-' + Date.now(); renderChat(tid); 
+  try {
+    const ctx = getComprehensiveContext();
+    const sys = `あなたは生徒の全状況を完全に把握する専属の塾講師AIです。\n\n【生徒の全データ】\n${ctx}\n\n生徒の現状と過去のチャット履歴を踏まえて、励ましつつ実践的な助言をして。必要に応じて、河合塾・駿台・大学公式などの信憑性の高い最新情報を必ずWeb検索して回答に含めて。`;
+    const raw = await AiService.call(msg, sys, null, false, true, apiHistory); 
+    const aiMsg = { id: generateId(), role: 'ai', text: raw, timestamp: Date.now() };
+    S.chatHistory.push(aiMsg); DbService.set('chatHistory', aiMsg); renderChat();
+  } catch(e) { 
+    const errMsg = { id: generateId(), role: 'ai', text: `エラー: ${e.message}`, timestamp: Date.now() };
+    S.chatHistory.push(errMsg); DbService.set('chatHistory', errMsg); renderChat();
+  }
+};
+window.askQ = (q) => { document.getElementById('chat-in').value = q; window.doChat(); };
+
+window.showPage = (id, btn) => {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active'); if (btn) btn.classList.add('active');
+  if (id === 'home') renderHome();
+  if (id === 'timer') renderTimerLog();
+  if (id === 'calendar') { renderCal(); renderWeek(); } 
+  if (id === 'uni') { renderUniList(); renderScoring(false); renderTrend(false); }
+  if (id === 'analytics') { setTimeout(initAllCharts, 60); if (S.aiCoachLog.weeklyRepHtml) document.getElementById('weekly-rep').innerHTML = S.aiCoachLog.weeklyRepHtml; renderCoachHistory(); } 
+  if (id === 'sunzemi') { renderTT(); renderMockRecTbl(); renderMockCalList(); renderHwList(); renderSpList(); renderExtraList(); renderNotes(); }
+  if (id === 'aicoach') { window.evalDaily(false); renderChat(); }
+  if (id === 'settings') renderSettings();
+};
+
+window.toggleExpand = (hdr) => { hdr.classList.toggle('open'); const body = hdr.nextElementSibling; body.classList.toggle('open'); if (body.classList.contains('open')) { const canvases = body.querySelectorAll('canvas'); if (canvases.length) setTimeout(initAllCharts, 60); } };
+window.showMo = (id) => document.getElementById(id).classList.add('open');
+window.closeMo = (id) => { 
+  document.getElementById(id).classList.remove('open'); 
+  document.getElementById(id).querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(inp => inp.value = '');
+  document.getElementById(id).querySelectorAll('input[type="date"]').forEach(inp => inp.value = DateManager.getTodayStr());
+  document.getElementById(id).querySelectorAll('select').forEach(sel => sel.selectedIndex = 0);
+};
+
+const renderHome = () => {
+  document.getElementById('home-date').textContent = new Date().toLocaleDateString('ja-JP', {year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  const kd = DateManager.daysBetween('2027-01-16'), nd = DateManager.daysBetween(S.nijiDate || '2027-02-25');
+  document.getElementById('home-countdown').innerHTML = `<div style="text-align:center;padding:14px;background:var(--bg);border-radius:var(--r)"><div style="font-size:11px;color:var(--muted)">共通テスト 2027</div><div style="font-size:44px;font-weight:900;color:var(--a2);letter-spacing:-2px;line-height:1.1">${DateManager.formatDays(kd)}</div></div><div style="text-align:center;padding:14px;background:var(--bg);border-radius:var(--r)"><div style="font-size:11px;color:var(--muted)">二次試験</div><div style="font-size:44px;font-weight:900;color:var(--accent);letter-spacing:-2px;line-height:1.1">${DateManager.formatDays(nd)}</div></div>`;
+  document.getElementById('home-stats').innerHTML = `<div class="stat"><div class="stat-v" style="color:var(--a3)">${DateManager.formatHours(S.totalMinutes)}</div><div class="stat-l">総学習時間</div></div><div class="stat"><div class="stat-v" style="color:var(--accent)">${DateManager.formatHours(getTodayMinutes())}</div><div class="stat-l">今日</div></div><div class="stat"><div class="stat-v" style="color:var(--pur)">${calcStreak()}日</div><div class="stat-l">継続</div></div><div class="stat"><div class="stat-v" style="color:var(--a4)">${S.mocks.length}</div><div class="stat-l">模試回数</div></div>`;
+  const colors = ['#1d4ed8','#dc4f1e','#16a05a','#c07010','#6030b8','#0a6878']; const targets = S.scoreTargets; const keys = Object.keys(targets);
+  if (keys.length) { document.getElementById('home-subj-prog').innerHTML = keys.map((s,i) => { const t = targets[s]; const pct = t.target > 0 ? Math.round(t.current/t.target*100) : 0; return `<div style="margin-bottom:10px"><div class="flex-between" style="font-size:13px;margin-bottom:3px"><span style="font-weight:700">${esc(s)}</span><span class="muted">${t.current} / 目標 ${t.target}点</span></div><div class="pb"><div class="pf" style="width:${Math.min(100,pct)}%;background:${colors[i%colors.length]}"></div></div></div>`; }).join(''); }
+  if (S.unis.length) { const tlbl = {challenge:'チャレンジ',main:'第一志望',safe:'安全校'}; const tbc = {challenge:'br',main:'bb',safe:'bg'}; document.getElementById('home-uni-prob').innerHTML = S.unis.map(u => `<div class="row"><div><div class="flex-gap"><span class="row-title">${esc(u.name)}</span><span class="badge ${tbc[u.type]}">${tlbl[u.type]}</span></div><div class="row-sub">${esc(u.dep)}</div></div><div style="text-align:right"><div style="font-size:22px;font-weight:900;color:${(u.prob||0)>=75?'#16a05a':(u.prob||0)>=50?'#c07010':'#dc4f1e'}">${u.prob||'—'}%</div></div></div>`).join(''); }
+  renderTasks();
+  document.getElementById('home-ach').innerHTML = [{ico:'⭐',name:'初めての一歩',need:60,cur:S.totalMinutes},{ico:'🔥',name:'燃え盛る炎',need:6000,cur:S.totalMinutes},{ico:'💎',name:'継続は力なり',need:30,cur:calcStreak(),unit:'日'}].map(a => { const done = a.cur >= a.need; return `<div class="ach"><div class="ach-ico ${done?'ach-un':'ach-lock'}">${a.ico}</div><div><div style="font-weight:700;font-size:13px">${esc(a.name)}</div></div><span class="badge ${done?'bg':''}" style="margin-left:auto">${done?'解除済':(a.unit?a.cur+a.unit+'/'+a.need+a.unit:DateManager.formatHours(a.cur)+'/'+DateManager.formatHours(a.need))}</span></div>`; }).join('');
+
+  const hour = new Date().getHours(); const alertEl = document.getElementById('home-evening-alert');
+  if (alertEl) {
+    if (hour >= 18) {
+      const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+      const days = ['日','月','火','水','木','金','土']; const tomDay = days[tomorrow.getDay()];
+      const tomClassesObj = S.timetable[tomDay]; let tomClassesStr = 'なし';
+      if (tomClassesObj && Object.keys(tomClassesObj).length > 0) tomClassesStr = Object.entries(tomClassesObj).map(([p, s]) => `${esc(p)}：${esc(s)}`).join('、');
+      const todayStr = DateManager.getTodayStr();
+      const dueHw = S.homework.filter(h => !h.done && h.due && h.due <= todayStr);
+      const hwStr = dueHw.length > 0 ? dueHw.map(h => `${esc(h.subj)} (${esc(h.cont)})`).join('、') : 'なし 🎉';
+      alertEl.innerHTML = `<div class="card" style="border-left: 4px solid var(--pur); background: #faf8ff; padding: 14px;"><div style="font-weight:800; color:var(--pur); margin-bottom:8px; font-size:14px;">🌙 明日の準備と今日の確認</div><div style="font-size:13px; line-height:1.6;"><strong>📅 明日の駿台 (${tomDay}曜):</strong> ${tomClassesStr}<br><strong style="color:var(--a2)">📝 期限が今日の未完了宿題:</strong> ${hwStr}</div></div>`;
+      alertEl.style.display = 'block';
+    } else { alertEl.style.display = 'none'; }
+  }
+};
+
+const renderTasks = () => { 
+  const el = document.getElementById('home-tasks'); if (!el) return; 
+  if (!S.tasks.length) { el.innerHTML = '<div class="empty">タスクを追加してください</div>'; return; } 
+  el.innerHTML = S.tasks.map(t => `<div class="ci"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}',this)"><span class="ci-text" style="${t.done?'text-decoration:line-through;color:var(--muted)':''}">${esc(t.text)}</span><button class="icon-btn" onclick="rmTask('${t.id}')" style="margin-left:auto">×</button></div>`).join(''); 
+};
+window.addTask = () => { const t = document.getElementById('task-text').value.trim(); if (!t) return; const taskObj = {id: generateId(), text:t, done:false}; S.tasks.push(taskObj); DbService.set('tasks', taskObj); document.getElementById('task-text').value = ''; window.closeMo('mo-task'); renderTasks(); };
+window.toggleTask = (id, cb) => { const t = S.tasks.find(x => x.id === id); if(t) { t.done = cb.checked; DbService.set('tasks', t); renderTasks(); } }; 
+window.rmTask = (id) => { DbService.del('tasks', id); S.tasks = S.tasks.filter(x => x.id !== id); renderTasks(); };
+
+window.T = {mode:'stopwatch',running:false,elapsed:0,interval:null, startTime:0, startElapsed:0};
+window.setTimerMode = (m, btn) => { document.querySelectorAll('.tm-btn').forEach(b => b.classList.remove('on')); btn.classList.add('on'); window.timerReset(); window.T.mode = m; };
+window.setCountdown = () => { window.T.elapsed = ((parseInt(document.getElementById('cd-h').value) || 0) * 3600) + ((parseInt(document.getElementById('cd-m').value) || 0) * 60); window.updateTimerDisp(window.T.elapsed); alert('カウントダウンをセットしました！'); };
+window.timerToggle = () => {
+  const subj = document.getElementById('timer-subj').value;
+  if (!window.T.running) {
+    if (!subj) { alert('⚠️ まずは「記録する科目」を選択してからスタートしてください！'); return; }
+    if (window.T.mode === 'pomodoro' && window.T.elapsed === 0) window.T.elapsed = (parseInt(document.getElementById('pomo-min').value) || 25) * 60;
+    window.T.running = true; document.getElementById('timer-toggle-btn').textContent = 'ストップして記録'; document.getElementById('timer-toggle-btn').className = 't-btn t-stop';
+    window.T.startTime = Date.now(); window.T.startElapsed = window.T.elapsed;
+    window.T.interval = setInterval(() => { 
+      const diffStr = Math.floor((Date.now() - window.T.startTime) / 1000);
+      if (window.T.mode === 'stopwatch') { window.T.elapsed = window.T.startElapsed + diffStr; } 
+      else {
+        window.T.elapsed = window.T.startElapsed - diffStr;
+        if (window.T.elapsed <= 0) {
+          clearInterval(window.T.interval); window.T.running = false; window.T.elapsed = 0; window.updateTimerDisp(window.T.elapsed);
+          alert('⏰ 時間です！お疲れ様でした！自動で記録します。');
+          saveTimerLog(subj, window.T.mode === 'pomodoro' ? (parseInt(document.getElementById('pomo-min').value)||25) : ((parseInt(document.getElementById('cd-h').value)||0)*60 + (parseInt(document.getElementById('cd-m').value)||0)));
+          window.timerReset(); return;
+        }
+      }
+      window.updateTimerDisp(window.T.elapsed); 
+    }, 1000);
+  } else {
+    clearInterval(window.T.interval); window.T.running = false; let min = 0;
+    if (window.T.mode === 'stopwatch') min = Math.round(window.T.elapsed / 60);
+    else if (window.T.mode === 'pomodoro') min = Math.round((window.T.startElapsed - window.T.elapsed) / 60);
+    else min = Math.round((window.T.startElapsed - window.T.elapsed) / 60);
+    if (min > 0) saveTimerLog(subj, min); else alert('⚠️ 学習時間が1分未満のため、記録されませんでした。');
+    window.timerReset();
+  }
+};
+const saveTimerLog = (subj, min) => {
+  const dStr = DateManager.getTodayStr();
+  const logObj = {id: generateId(), subj, min, time:new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}), date: dStr};
+  S.timerLogs.unshift(logObj); DbService.set('timerLogs', logObj);
+  recordStudy(subj, min, dStr); renderTimerLog(); initAllCharts(); renderHome(); 
+  alert(`🎉 ${esc(subj)}の学習を ${DateManager.formatHours(min)} 記録しました！`);
+};
+window.updateTimerDisp = (s) => { document.getElementById('timer-disp').textContent = `${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`; };
+window.timerReset = () => { clearInterval(window.T.interval); window.T.running = false; window.T.elapsed = 0; document.getElementById('timer-disp').textContent = '00:00:00'; document.getElementById('timer-toggle-btn').className = 't-btn t-start'; document.getElementById('timer-toggle-btn').textContent = 'スタート'; };
+
+const renderTimerLog = () => { 
+  const elLog = document.getElementById('timer-log'); const elSubj = document.getElementById('timer-today-subj'); const todayTotalEl = document.getElementById('timer-today-total');
+  const todayStr = DateManager.getTodayStr();
+  if (elLog) {
+    const todayLogs = S.timerLogs.filter(l => l.date === todayStr);
+    if (!todayLogs.length) { elLog.innerHTML = '<div class="empty">まだ記録がありません</div>'; }
+    else { elLog.innerHTML = todayLogs.slice(0,15).map(l => `<div class="row"><div class="row-title">${esc(l.subj)}</div><span class="muted" style="font-size:11px;margin-right:auto;margin-left:10px">${esc(l.time||'')}</span><strong>${DateManager.formatHours(l.min)}</strong></div>`).join(''); }
+  }
+  const lg = S.dailyLogs[todayStr]; let total = 0;
+  if (elSubj) {
+    if (lg && lg.subjects && Object.keys(lg.subjects).length > 0) {
+      let h = ''; for(let s in lg.subjects) { if(lg.subjects[s] > 0) { h += `<div class="row"><div class="row-title">${esc(s)}</div><strong>${DateManager.formatHours(lg.subjects[s])}</strong></div>`; total += lg.subjects[s]; } }
+      elSubj.innerHTML = h || '<div class="empty">まだ記録がありません</div>';
+    } else { elSubj.innerHTML = '<div class="empty">まだ記録がありません</div>'; }
+  }
+  if (todayTotalEl) todayTotalEl.textContent = `${DateManager.formatHours(total)}`; 
+};
+
+const renderCal = () => { 
+  const m = S.calMonth, y = m.getFullYear(), mo = m.getMonth(); 
+  document.getElementById('cal-title').textContent = y + '年' + (mo+1) + '月'; 
+  document.getElementById('cal-head').innerHTML = ['日','月','火','水','木','金','土'].map(d => `<div class="cal-head">${d}</div>`).join(''); 
+  const first = new Date(y,mo,1).getDay(), last = new Date(y,mo+1,0).getDate(), today = new Date(); 
+  const evDates = S.events.map(e => e.date); const mockDates = S.mockSchedule.map(m => m.date); const spDates = new Set();
+  S.specials.forEach(sp => {
+    if (sp.start && sp.end) {
+      let curr = DateManager.parseSafe(sp.start); const endD = DateManager.parseSafe(sp.end);
+      if (!isNaN(curr) && !isNaN(endD)) { while (curr <= endD) { spDates.add(DateManager.getTodayStr(curr)); curr.setDate(curr.getDate() + 1); } }
+    } else if (sp.start) { spDates.add(sp.start); } else if (sp.end) { spDates.add(sp.end); }
+  });
+  let html = ''; for (let i = first-1; i >= 0; i--) html += `<div class="cal-day other-m"></div>`; 
+  for (let d = 1; d <= last; d++) { 
+    const ds = `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; 
+    const isTd = today.getFullYear()===y && today.getMonth()===mo && today.getDate()===d; 
+    const hasEv = evDates.includes(ds) || mockDates.includes(ds) || spDates.has(ds);
+    html += `<div class="cal-day${isTd?' today':''}${hasEv?' has-ev':''}" onclick="window.showDayDetail('${ds}')">${d}</div>`; 
+  }  document.getElementById('cal-body').innerHTML = html; renderEvList(); 
+};
+window.chMonth = (d) => { S.calMonth = new Date(S.calMonth.getFullYear(), S.calMonth.getMonth()+d, 1); renderCal(); };window.showDayDetail = (dateStr) => {
+  document.getElementById('day-detail-title').textContent = `${dateStr.replace(/-/g, '/')} の予定`;
+  
+  const evs = S.events.filter(e => e.date === dateStr);
+  const mocks = S.mockSchedule.filter(m => m.date === dateStr);
+  const sps = S.specials.filter(s => {
+    if(s.start && s.end) return dateStr >= s.start && dateStr <= s.end;
+    if(s.start) return dateStr === s.start;
+    if(s.end) return dateStr === s.end;
+    return false;
+  });
+
+  let html = evs.map(e => `<div class="row" style="padding:8px 0;"><div><div class="row-title" style="font-size:15px;">${esc(e.title)}</div><div class="row-sub">${esc(e.type)==='exam'?'試験':esc(e.type)==='study'?'学習':'その他'}</div></div></div>`).join('');
+  html += mocks.map(m => `<div class="row" style="padding:8px 0;"><div><div class="row-title" style="font-size:15px;"><span class="badge bb" style="margin-right:6px">模試</span>${esc(m.name)}</div></div></div>`).join('');
+  html += sps.map(s => `<div class="row" style="padding:8px 0;"><div><div class="row-title" style="font-size:15px;"><span class="badge br" style="margin-right:6px">講習</span>${esc(s.name)}</div><div class="row-sub">${esc(s.start)} 〜 ${esc(s.end)}</div></div></div>`).join('');
+
+  document.getElementById('day-detail-content').innerHTML = html || '<div class="empty" style="padding:16px;">この日の予定はありません</div>';
+  window.showMo('mo-day-detail');
+};
+const renderEvList = () => { 
+  const el = document.getElementById('ev-list'); if(!el) return; 
+  let html = S.events.map((e) => `<div class="row"><div><div class="row-title">${esc(e.title)}</div><div class="row-sub">${esc(e.date)}</div></div><button class="icon-btn" onclick="rmEv('${e.id}')">×</button></div>`).join('');
+  html += S.mockSchedule.map((m) => `<div class="row"><div><div class="row-title"><span class="badge bb" style="margin-right:6px">模試</span>${esc(m.name)}</div><div class="row-sub">${esc(m.date)}</div></div></div>`).join('');
+  html += S.specials.map((s) => `<div class="row"><div><div class="row-title"><span class="badge br" style="margin-right:6px">講習</span>${esc(s.name)}</div><div class="row-sub">${esc(s.start)} 〜 ${esc(s.end)}</div></div></div>`).join('');
+  el.innerHTML = html || '<div class="empty">予定がありません</div>'; 
+};
+window.addEv = () => { const t=document.getElementById('ev-title').value, d=document.getElementById('ev-date').value, tp=document.getElementById('ev-type').value; if(t&&d) { const ev={id:generateId(),title:t,date:d,type:tp}; S.events.push(ev); DbService.set('events', ev); } window.closeMo('mo-ev'); renderCal(); }; 
+window.rmEv = (id) => { DbService.del('events', id); S.events = S.events.filter(x => x.id !== id); renderCal(); };
+
+const renderWeek = () => { const today = new Date(); const mon = new Date(today); mon.setDate(today.getDate() - (today.getDay() === 0 ? 6 : today.getDay() - 1) + S.weekOffset*7); const cols = [0,1,2,3,4,5,6].map(i => { const d = new Date(mon); d.setDate(mon.getDate()+i); return d; }); const dayNames = ['月','火','水','木','金','土','日'], periods = ['1限','2限','3限','4限','5限']; document.getElementById('week-title').textContent = `${cols[0].getMonth()+1}/${cols[0].getDate()} 〜 ${cols[6].getMonth()+1}/${cols[6].getDate()}`; let html = `<table class="week-table"><tr><th></th>${cols.map((d,i) => `<th>${dayNames[i]}<br>${d.getDate()}</th>`).join('')}</tr>`; periods.forEach(p => { html += `<tr><th>${p}</th>`; cols.forEach((_, ci) => { const day = dayNames[ci], subj = (S.timetable[day] && S.timetable[day][p]) || ''; html += `<td>${subj?`<span class="wk-ev">${esc(subj)}</span>`:''}</td>`; }); html += '</tr>'; }); html += '</table>'; document.getElementById('week-wrap').innerHTML = html; };
+window.chWeek = (d) => { S.weekOffset += d; renderWeek(); };
+
+window.chEvalMonth = (d) => { evalCalMonth = new Date(evalCalMonth.getFullYear(), evalCalMonth.getMonth()+d, 1); renderCoachHistory(); };
+window.showEvalDetail = (dateStr) => {
+  const detailEl = document.getElementById('eval-cal-detail'); const h = S.aiCoachLog.history.find(x => x.date === dateStr);
+  if (!h) { detailEl.style.display = 'none'; return; }
+  detailEl.style.display = 'block'; detailEl.innerHTML = `<div style="font-weight:bold;margin-bottom:8px;font-size:12px;color:var(--muted)">${esc(h.date)} の評価</div><div style="display:flex;align-items:flex-start;gap:10px;"><div class="rank-badge rank-badge-sm rank-${esc(h.rank)}">${esc(h.rank)}</div><div style="flex:1;line-height:1.5">${esc(h.comment)}</div></div>`;
+};
+const renderCoachHistory = () => {
+  const elHead = document.getElementById('eval-cal-head'); const elBody = document.getElementById('eval-cal-body'); const elTitle = document.getElementById('eval-cal-title'); if(!elHead || !elBody || !elTitle) return;
+  const y = evalCalMonth.getFullYear(); const mo = evalCalMonth.getMonth(); elTitle.textContent = y + '年' + (mo+1) + '月';
+  elHead.innerHTML = ['日','月','火','水','木','金','土'].map(d => `<div class="cal-head">${d}</div>`).join('');
+  const first = new Date(y,mo,1).getDay(), last = new Date(y,mo+1,0).getDate(), today = new Date();
+  const historyMap = {}; if (S.aiCoachLog && S.aiCoachLog.history) S.aiCoachLog.history.forEach(h => { historyMap[h.date] = h; });
+  let html = ''; for (let i = first-1; i >= 0; i--) html += `<div class="eval-cal-day other-m"></div>`;
+  for (let d = 1; d <= last; d++) {
+    const ds = `${y}-${String(mo+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`; const isTd = today.getFullYear()===y && today.getMonth()===mo && today.getDate()===d; const h = historyMap[ds];
+    let content = `<span>${d}</span>`; if (h) content += `<div class="eval-badge rank-${esc(h.rank)}">${esc(h.rank)}</div>`;
+    html += `<div class="eval-cal-day${isTd?' today':''}" onclick="showEvalDetail('${ds}')">${content}</div>`;
+  }
+  elBody.innerHTML = html;
+};
+
+const renderUniList = () => { const el = document.getElementById('uni-list-c'); if (!el) return; el.innerHTML = S.unis.map(u => `<div class="row"><div style="flex:1"><div class="row-title">${esc(u.name)} <span class="badge bb">${esc(u.type)}</span></div><div class="row-sub">${esc(u.dep)}</div>${u.aiInfo?`<div style="font-size:11px;color:var(--muted);margin-top:4px">${esc(u.aiInfo)}</div>`:''}</div><div style="text-align:right;margin-left:10px"><div style="font-size:20px;font-weight:900;color:var(--accent)">${u.prob!=null?u.prob+'%':'—'}</div><button class="icon-btn" onclick="rmUni('${u.id}')">×</button></div></div>`).join('') || 'なし'; };
+window.addUni = async () => { const n = document.getElementById('u-name').value.trim(), d = document.getElementById('u-dep').value.trim(), t = document.getElementById('u-type').value; if(n) { const obj={id:generateId(), name:n, dep:d||'未設定', type:t}; S.unis.push(obj); DbService.set('unis', obj); window.closeMo('mo-uni'); renderUniList(); renderHome(); await window.aiSearchUni(S.unis.length-1); } };
+window.rmUni = (id) => { DbService.del('unis', id); S.unis = S.unis.filter(x=>x.id!==id); renderUniList(); renderHome(); };
+
+window.aiSearchUni = async (idx) => { 
+  const u = S.unis[idx]; if (!u) return; 
+  try { 
+    const {pct} = calcSimScores(); 
+    const pr = `【大学】${u.name}【学部】${u.dep}\n必ず河合塾（Kei-Net）や駿台、大学公式サイトなどの信憑性の高い最新データをWeb検索し、共通テストボーダー(%)と二次試験の科目、現在の得点率${pct}%での合格可能性(%)を推測し、必ず以下のJSON形式のみで出力してください。余計な文章は一切不要です。\n{"border":80,"niji":"英語,国語","prob":65}`; 
+    const raw = await AiService.call(pr,"受験情報AI", null, false, true); const info = AiService.extractJson(raw); 
+    u.border = info.border; u.prob = info.prob; u.aiInfo = `最新ボーダー:${info.border}% / 二次:${info.niji}`; DbService.set('unis', u);
+  } catch(e){ u.aiInfo=`⚠️取得失敗: ${e.message}`; } 
+  renderUniList(); renderHome(); window.doSim(); 
+};
+
+const calcSimScores = () => { 
+  const maxes = {'s-en':200,'s-jp':200,'s-ma':200,'s-hi':100,'s-pe':100,'s-ch':50,'s-bi':50,'s-in':100}; let total = 0, totalMax = 0;
+  for(let id in maxes) { const el = document.getElementById(id); if(el && parseInt(el.value) >= 0) { total += parseInt(el.value); totalMax += maxes[id]; } }
+  if (totalMax === 0) totalMax = 800; return {total, max: totalMax, pct: Math.round(total/totalMax*100)}; 
+};
+
+window.doSim = () => { 
+  const {total, max, pct} = calcSimScores(); const maxes = {'s-en':200,'s-jp':200,'s-ma':200,'s-hi':100,'s-pe':100,'s-ch':50,'s-bi':50,'s-in':100};
+  ['s-en','s-jp','s-ma','s-hi','s-pe','s-ch','s-bi','s-in'].forEach(id=>{ const el=document.getElementById('sv-'+id.slice(2)); if(el)el.textContent=document.getElementById(id).value + '/' + maxes[id]; }); 
+  const st=document.getElementById('s-total'),sp=document.getElementById('s-pct'); 
+  if(st)st.innerHTML=`<strong>${total}</strong>/${max}点`; if(sp)sp.textContent=pct; 
+  const sr=document.getElementById('sim-res'); 
+  if(sr) {
+    sr.innerHTML=S.unis.map(u=>{
+      let simProb = u.prob || '—'; if (u.border && !isNaN(u.border)) { const diff = pct - u.border; simProb = Math.round(Math.min(99, Math.max(10, 50 + diff * 4))); }
+      return `<div class="row"><div><div class="row-title">${esc(u.name)}</div><div class="row-sub">ボ${u.border||'—'}% / あなた${pct}%</div></div><strong style="color:var(--accent)">${simProb}%</strong></div>`;
+    }).join(''); 
+  }
+  setTimeout(initProbChart,50); 
+};
+
+window.aiSearchBorder = async () => { 
+  const q = document.getElementById('border-q')?.value||''; const el = document.getElementById('border-res'); if(q.length<2) return; 
+  el.innerHTML="<div class='empty'>🔍Web検索中...</div>"; 
+  try{ 
+    const pr = `「${q}」について、河合塾（Kei-Net）や駿台などの信憑性の高いサイトから最新の共通テストボーダーをWeb検索し、必ず以下のJSON形式のみで出力してください。余計な文章は一切不要です。\n{"res":[{"n":"大学・学部名","b":80,"s":"出典や備考"}]}`;
+    const raw = await AiService.call(pr, "AI", null, false, true); const info=AiService.extractJson(raw); 
+    if(!info.res || info.res.length===0) throw new Error("データが見つかりませんでした");
+    el.innerHTML=(info.res||[]).map(b=>`<div class="row"><div>${esc(b.n)}<div class="row-sub">${esc(b.s)}</div></div><span class="badge bb">${esc(b.b)}%</span></div>`).join(''); 
+  } catch(e){ el.innerHTML=`<div class='empty' style='color:var(--a2)'>検索失敗: ${esc(e.message)}</div>`; } 
+};
+
+window.renderScoring = async (force = false) => { 
+  const el=document.getElementById('scoring-c'); if(!el||!S.unis.length)return; 
+  if(!force && S.cachedScoring){ el.innerHTML=S.cachedScoring + '<button class="btn btn-s btn-sm mt8" onclick="renderScoring(true)">🔄 再取得</button>'; return; } 
+  if(!force) return; el.innerHTML="<div class='empty'>🔍Web検索中...</div>"; 
+  try{ 
+    const pr = `${S.unis.map(u=>u.name).join(',')}について、大学公式や予備校データを必ずWeb検索し、配点比率を必ず以下のJSON形式のみで出力してください。余計な文章は一切不要です。\n{"res":[{"n":"大学","d":"配点詳細"}]}`;
+    const raw=await AiService.call(pr, "AI", null, false, true); const info=AiService.extractJson(raw); 
+    S.cachedScoring=(info.res||[]).map(d=>`<div class="trend-item"><strong>${esc(d.n)}</strong><div style="font-size:13px;color:var(--muted)">${esc(d.d)}</div></div>`).join(''); DbService.setMainProfile();
+    el.innerHTML=S.cachedScoring + '<button class="btn btn-s btn-sm mt8" onclick="renderScoring(true)">🔄 再取得</button>'; 
+  }catch(e){ el.innerHTML=`<div class='empty' style='color:var(--a2)'>取得失敗: ${esc(e.message)}</div><button class="btn btn-s btn-sm mt8" onclick="renderScoring(true)">🔄 再試行</button>`; } 
+};
+
+window.renderTrend = async (force = false) => { 
+  const el=document.getElementById('trend-c'); if(!el||!S.unis.length)return; 
+  if(!force && S.cachedTrend){ el.innerHTML=S.cachedTrend + '<button class="btn btn-s btn-sm mt8" onclick="renderTrend(true)">🔄 再取得</button>'; return; } 
+  if(!force) return; el.innerHTML="<div class='empty'>🔍Web検索中...</div>"; 
+  try{ 
+    const pr = `${S.unis.map(u=>u.name).join(',')}の最新の入試傾向について、予備校の傾向分析を必ずWeb検索し、必ず以下のJSON形式のみで出力してください。余計な文章は一切不要です。\n{"res":[{"n":"大学","d":"傾向詳細"}]}`;
+    const raw=await AiService.call(pr, "AI", null, false, true); const info=AiService.extractJson(raw); 
+    S.cachedTrend=(info.res||[]).map(d=>`<div class="trend-item"><strong>${esc(d.n)}</strong><div style="font-size:13px;color:var(--muted)">${esc(d.d)}</div></div>`).join(''); DbService.setMainProfile();
+    el.innerHTML=S.cachedTrend + '<button class="btn btn-s btn-sm mt8" onclick="renderTrend(true)">🔄 再取得</button>'; 
+  }catch(e){ el.innerHTML=`<div class='empty' style='color:var(--a2)'>取得失敗: ${esc(e.message)}</div><button class="btn btn-s btn-sm mt8" onclick="renderTrend(true)">🔄 再試行</button>`; } 
+};
+
+const recordStudy = (s, m, dKey) => { 
+  if(m<=0)return; if(!dKey) dKey = DateManager.getTodayStr();
+  S.studyTime[s]=(S.studyTime[s]||0)+m; S.totalMinutes+=m; 
+  const d = DateManager.parseSafe(dKey); S.weekdayTime[d.getDay()]+=m; S.monthlyTime[d.getMonth()]+=m; 
+  if(!S.dailyLogs[dKey]) S.dailyLogs[dKey]={total:0,subjects:{}}; 
+  S.dailyLogs[dKey].total+=m; S.dailyLogs[dKey].subjects[s]=(S.dailyLogs[dKey].subjects[s]||0)+m; 
+  DbService.setMainProfile();
+  DbService.setDailyLog(dKey);
+};
+
+window.addStudyTime = () => { 
+  recordStudy(document.getElementById('add-subj').value, +document.getElementById('add-min').value, document.getElementById('add-date').value || DateManager.getTodayStr()); 
+  document.getElementById('add-min').value=''; initAllCharts(); renderHome(); 
+};
+window.quickStudy = () => { recordStudy(document.getElementById('qs-subj').value, +document.getElementById('qs-min').value, DateManager.getTodayStr()); document.getElementById('qs-min').value=''; window.closeMo('mo-study'); initAllCharts(); renderHome(); };
+const renderMockTbl = () => { const html = S.mocks.map(m=>`<tr style="border-bottom:1px solid var(--border)"><td>${esc(m.name)}</td><td>${m.en}</td><td>${m.jp}</td><td>${m.total}</td></tr>`).join(''); ['mock-tbl','mock-rec-tbl'].forEach(id=>{ const el=document.getElementById(id); if(el) el.innerHTML=`<table style="width:100%;font-size:12px;text-align:left"><tr><th>模試</th><th>英</th><th>国</th><th>総合</th></tr>${html}</table>`;}); };
+window.addMock = () => { const obj = {id:generateId(), name:document.getElementById('m-name').value, date:document.getElementById('m-date').value || DateManager.getTodayStr(), en:+document.getElementById('m-en').value || 0, jp:+document.getElementById('m-jp').value || 0, ma:+document.getElementById('m-ma').value || 0, hi:+document.getElementById('m-hi').value || 0, pe:+document.getElementById('m-pe').value || 0, total:+document.getElementById('m-total').value || 0, rank:+document.getElementById('m-rank').value || 0}; S.mocks.push(obj); DbService.set('mocks', obj); window.closeMo('mo-mock'); renderMockTbl(); initAllCharts(); renderHome(); };
+
+const renderHeatmaps = () => { ['math','eng','history'].forEach(k=>{ const el=document.getElementById('hm-'+k); if(el) el.innerHTML=S.heatmapData[k].topics.map((t,i)=>`<div class="hc h${S.heatmapData[k].levels[i]}" onclick="S.heatmapData['${k}'].levels[${i}]=(S.heatmapData['${k}'].levels[${i}]+1)%5; DbService.setMainProfile(); renderHeatmaps()"></div>`).join(''); }); };
+
+const charts={}; const dc = (id) => {if(charts[id])charts[id].destroy();};
+const initAllCharts = () => { initDevChart(); initRankChart(); initDailyChart(); initWeeklyChart(); initMoChart(); initDailyPieChart(); initWeeklyPieChart(); initMonthlyPieChart(); initRadarChart(); initAccChart(); initProbChart(); };
+window.initAllCharts = initAllCharts;
+
+const getWeekRange = (dStr) => {
+  const d = DateManager.parseSafe(dStr); const day = d.getDay();
+  const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+  const start = new Date(d.setDate(diff)); start.setHours(0,0,0,0);
+  const end = new Date(start); end.setDate(start.getDate()+6); end.setHours(23,59,59,999);
+  return { start, end, label: `${start.getMonth()+1}/${start.getDate()}〜${end.getMonth()+1}/${end.getDate()}` };
+};
+
+const initDailyChart = () => { const el=document.getElementById('chart-daily'); if(!el||!el.offsetParent)return; dc('daily'); const range = parseInt(document.getElementById('daily-range').value) || 0; let dts = Object.keys(S.dailyLogs).sort(); if (range > 0) dts = dts.slice(-range); charts.daily=new Chart(el,{type:'bar',data:{labels:dts.map(d=>d.slice(5)),datasets:[{label:'学習時間',data:dts.map(d=>S.dailyLogs[d].total),backgroundColor:'#1d4ed8'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:(v)=>DateManager.formatHours(v)}}},plugins:{tooltip:{callbacks:{label:(ctx)=>DateManager.formatHours(ctx.raw)}}}}}); };
+window.initDailyChart = initDailyChart;
+
+const initWeeklyChart = () => { const el=document.getElementById('chart-weekly'); if(!el||!el.offsetParent)return; dc('weekly'); const weeks = []; const today = new Date(); for(let i=11; i>=0; i--) { const d = new Date(today); d.setDate(today.getDate() - i*7); const w = getWeekRange(DateManager.getTodayStr(d)); weeks.push({ ...w, total:0 }); } Object.keys(S.dailyLogs).forEach(ds => { const d = DateManager.parseSafe(ds); for(let w of weeks) { if(d >= w.start && d <= w.end) { w.total += S.dailyLogs[ds].total; break; } } }); charts.weekly = new Chart(el,{type:'bar',data:{labels:weeks.map(w=>w.label),datasets:[{label:'学習時間',data:weeks.map(w=>w.total),backgroundColor:'#16a05a'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:(v)=>DateManager.formatHours(v)}}},plugins:{tooltip:{callbacks:{label:(ctx)=>DateManager.formatHours(ctx.raw)}}}}}); };
+const initMoChart = () => { const el=document.getElementById('chart-mo'); if(!el||!el.offsetParent)return; dc('mo'); const mLabels = []; const mData = []; const today = new Date(); for(let i=11; i>=0; i--) { const d = new Date(today.getFullYear(), today.getMonth() - i, 1); mLabels.push(`${d.getMonth()+1}月`); let total = 0; Object.keys(S.dailyLogs).forEach(ds => { const lgD = DateManager.parseSafe(ds); if(lgD.getFullYear() === d.getFullYear() && lgD.getMonth() === d.getMonth()) total += S.dailyLogs[ds].total; }); mData.push(total); } charts.mo=new Chart(el,{type:'bar',data:{labels:mLabels,datasets:[{label:'学習時間',data:mData,backgroundColor:'#dc4f1e'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{ticks:{callback:(v)=>DateManager.formatHours(v)}}},plugins:{tooltip:{callbacks:{label:(ctx)=>DateManager.formatHours(ctx.raw)}}}}}); };
+
+const initDailyPieChart = () => { const el=document.getElementById('chart-pie-daily'); if(!el)return; dc('p1'); const wrap=document.getElementById('pie-daily-wrap'), emptyEl=document.getElementById('pie-daily-empty'), dStr = document.getElementById('pie-daily-date')?.value || DateManager.getTodayStr(), lg=S.dailyLogs[dStr], tEl = document.getElementById('pie-daily-total'); if(lg && lg.total > 0 && Object.keys(lg.subjects).length > 0) { if(tEl) tEl.textContent = `合計: ${DateManager.formatHours(lg.total)}`; if(wrap) wrap.style.display='block'; if(emptyEl) emptyEl.style.display='none'; charts.p1=new Chart(el,{type:'doughnut',data:{labels:Object.keys(lg.subjects),datasets:[{data:Object.values(lg.subjects)}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'},tooltip:{callbacks:{label:(ctx)=>ctx.label+': '+DateManager.formatHours(ctx.raw)}}}}}); } else { if(tEl) tEl.textContent = ''; if(wrap) wrap.style.display='none'; if(emptyEl) emptyEl.style.display='block'; } };
+window.initDailyPieChart = initDailyPieChart;
+
+const setupWeeklySelect = () => { const sel = document.getElementById('pie-weekly-week'); if(!sel) return; let html = ''; const today = new Date(); for(let i=0; i<12; i++) { const d = new Date(today); d.setDate(today.getDate() - i*7); const w = getWeekRange(DateManager.getTodayStr(d)); const val = DateManager.getTodayStr(w.start); html += `<option value="${val}" ${sel.value === val?'selected':''}>${i===0?'今週: ':''}${esc(w.label)}</option>`; } const oldVal = sel.value; sel.innerHTML = html; if (oldVal && Array.from(sel.options).some(o=>o.value===oldVal)) sel.value = oldVal; };
+const initWeeklyPieChart = () => { setupWeeklySelect(); const el=document.getElementById('chart-pie-weekly'); if(!el)return; dc('pW'); const wrap=document.getElementById('pie-weekly-wrap'), emptyEl=document.getElementById('pie-weekly-empty'), startStr = document.getElementById('pie-weekly-week')?.value; if(!startStr) return; const start = DateManager.parseSafe(startStr); const end = new Date(start); end.setDate(start.getDate()+6); end.setHours(23,59,59,999); const subjs = {}; let total = 0; Object.keys(S.dailyLogs).forEach(ds => { const d = DateManager.parseSafe(ds); if(d >= start && d <= end) { const lg = S.dailyLogs[ds]; Object.keys(lg.subjects).forEach(s => { subjs[s] = (subjs[s]||0) + lg.subjects[s]; total += lg.subjects[s]; }); } }); const tEl = document.getElementById('pie-weekly-total'); if(tEl) tEl.textContent = total>0 ? `合計: ${DateManager.formatHours(total)}` : ''; if(total > 0) { if(wrap) wrap.style.display='block'; if(emptyEl) emptyEl.style.display='none'; charts.pW = new Chart(el,{type:'doughnut',data:{labels:Object.keys(subjs),datasets:[{data:Object.values(subjs)}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'},tooltip:{callbacks:{label:(ctx)=>ctx.label+': '+DateManager.formatHours(ctx.raw)}}}}}); } else { if(wrap) wrap.style.display='none'; if(emptyEl) emptyEl.style.display='block'; } };
+window.initWeeklyPieChart = initWeeklyPieChart;
+
+const initMonthlyPieChart = () => { const sel = document.getElementById('pie-monthly-month'); if(sel && !sel.dataset.init) { sel.value = new Date().getMonth() + 1; sel.dataset.init = "true"; } const el=document.getElementById('chart-pie-monthly'); if(!el)return; dc('p2'); const wrap=document.getElementById('pie-monthly-wrap'), emptyEl=document.getElementById('pie-monthly-empty'), mStr = document.getElementById('pie-monthly-month')?.value; if(!mStr) return; const monthTarget = parseInt(mStr); const subjs = {}; let total = 0; const today = new Date(); const oneYearAgo = new Date(today.getFullYear()-1, today.getMonth(), 1); Object.keys(S.dailyLogs).forEach(ds => { const d = DateManager.parseSafe(ds); if (d >= oneYearAgo && (d.getMonth()+1) === monthTarget) { const lg = S.dailyLogs[ds]; Object.keys(lg.subjects).forEach(s => { subjs[s] = (subjs[s]||0) + lg.subjects[s]; total += lg.subjects[s]; }); } }); const tEl = document.getElementById('pie-monthly-total'); if(tEl) tEl.textContent = total>0 ? `合計: ${DateManager.formatHours(total)}` : ''; if(total > 0) { if(wrap) wrap.style.display='block'; if(emptyEl) emptyEl.style.display='none'; charts.p2 = new Chart(el,{type:'doughnut',data:{labels:Object.keys(subjs),datasets:[{data:Object.values(subjs)}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right'},tooltip:{callbacks:{label:(ctx)=>ctx.label+': '+DateManager.formatHours(ctx.raw)}}}}}); } else { if(wrap) wrap.style.display='none'; if(emptyEl) emptyEl.style.display='block'; } };
+window.initMonthlyPieChart = initMonthlyPieChart;
+
+const initDevChart = () => { const el=document.getElementById('chart-dev'); if(!el||!el.offsetParent||!S.mocks.length)return; dc('dev'); charts.dev=new Chart(el,{type:'line',data:{labels:S.mocks.map(m=>m.date.slice(5)),datasets:[{label:'総合',data:S.mocks.map(m=>m.total),borderColor:'#1d4ed8'}]},options:{responsive:true,maintainAspectRatio:false}}); };
+const initRankChart = () => { const el=document.getElementById('chart-rank'); if(!el||!el.offsetParent||!S.mocks.length)return; dc('rank'); charts.rank=new Chart(el,{type:'line',data:{labels:S.mocks.map(m=>m.date.slice(5)),datasets:[{label:'順位',data:S.mocks.map(m=>m.rank),borderColor:'#6030b8'}]},options:{responsive:true,maintainAspectRatio:false,scales:{y:{reverse:true}}}}); };
+const initRadarChart = () => { const el=document.getElementById('chart-radar'); if(!el||!el.offsetParent||!S.mocks.length)return; dc('rd'); const m=S.mocks.slice(-1)[0]; charts.rd=new Chart(el,{type:'radar',data:{labels:['英','国','数','世','総合'],datasets:[{label:'最新',data:[m.en,m.jp,m.ma,m.hi,m.total],borderColor:'#1d4ed8'}]},options:{responsive:true,maintainAspectRatio:false}}); };
+const initAccChart = () => { const el=document.getElementById('chart-acc'); if(!el||!el.offsetParent||!S.mocks.length)return; dc('ac'); const m=S.mocks.slice(-1)[0]; charts.ac=new Chart(el,{type:'bar',data:{labels:['英','国','数','世','政'],datasets:[{data:[m.en,m.jp,m.ma,m.hi,m.pe],backgroundColor:'#16a05a'}]},options:{responsive:true,maintainAspectRatio:false}}); };
+const initProbChart = () => { const el=document.getElementById('prob-chart'); if(!el||!el.offsetParent||!S.unis.length)return; dc('pr'); const colors = ['#1d4ed8','#dc4f1e','#16a05a','#c07010','#6030b8']; charts.pr=new Chart(el,{type:'line',data:{labels:S.mocks.map(m=>m.date.slice(5)),datasets:S.unis.map((u,i)=>({label:u.name,data:S.mocks.map(m=>u.prob||50),borderColor:colors[i%colors.length]}))},options:{responsive:true,maintainAspectRatio:false}}); };
+
+const renderTT = () => { const el=document.getElementById('tt-wrap'); if(!el)return; let h=`<table class="tt-table"><tr><th></th>${['月','火','水','木','金','土'].map(d=>`<th>${d}</th>`).join('')}</tr>`; ['1限','2限','3限','4限','5限'].forEach(p=>{ h+=`<tr><th>${p}</th>`; ['月','火','水','木','金','土'].forEach(d=>{ h+=`<td>${esc(S.timetable[d]?.[p]||'')}</td>`; }); h+='</tr>'; }); h+='</table>'; el.innerHTML=h; };
+window.addTT = () => { const d=document.getElementById('tt-day').value, p=document.getElementById('tt-period').value, s=document.getElementById('tt-subj').value; if(!S.timetable[d])S.timetable[d]={}; S.timetable[d][p]=s; DbService.setMainProfile(); window.closeMo('mo-tt'); renderTT(); renderWeek(); };
+
+window.tglHw = (id, checked) => { const h = S.homework.find(x=>x.id===id); if(h){ h.done = checked; DbService.set('homework', h); renderHwList(); } };
+window.rmHw = (id) => { DbService.del('homework', id); S.homework = S.homework.filter(x=>x.id!==id); renderHwList(); };
+const renderHwList = () => { const el=document.getElementById('hw-list'); if(el) el.innerHTML=S.homework.map(h=>`<div class="ci"><input type="checkbox" ${h.done?'checked':''} onchange="tglHw('${h.id}',this.checked)"><span class="ci-text">${esc(h.subj)} ${esc(h.cont)} <span style="color:var(--a2);font-size:11px;margin-left:4px">${h.due?'('+esc(h.due)+')':''}</span></span><button class="icon-btn" onclick="rmHw('${h.id}')" style="margin-left:auto">×</button></div>`).join(''); };
+window.addHw = () => { const obj={id:generateId(), subj:document.getElementById('hw-subj').value, cont:document.getElementById('hw-cont').value, due:document.getElementById('hw-due').value, done:false}; S.homework.push(obj); DbService.set('homework', obj); window.closeMo('mo-hw'); renderHwList(); };
+
+window.rmMs = (id) => { DbService.del('mockSchedule', id); S.mockSchedule = S.mockSchedule.filter(x=>x.id!==id); renderMockCalList(); renderCal(); };
+const renderMockCalList = () => { const el=document.getElementById('mock-cal-list'); if(el) el.innerHTML=S.mockSchedule.map(m=>`<div class="row"><div>${esc(m.name)} <span class="muted">${esc(m.date)}</span></div><button class="icon-btn" onclick="rmMs('${m.id}')">×</button></div>`).join(''); };
+window.addMockSched = () => { const obj={id:generateId(), name:document.getElementById('ms-name').value, date:document.getElementById('ms-date').value}; S.mockSchedule.push(obj); DbService.set('mockSchedule', obj); window.closeMo('mo-mock-sched'); renderMockCalList(); renderCal(); };
+const renderMockRecTbl = () => { renderMockTbl(); };
+
+window.rmSp = (id) => { DbService.del('specials', id); S.specials = S.specials.filter(x=>x.id!==id); renderSpList(); renderCal(); };
+const renderSpList = () => { const el=document.getElementById('sp-list'); if(el) el.innerHTML=S.specials.map(s=>`<div class="row"><div>${esc(s.name)}</div><button class="icon-btn" onclick="rmSp('${s.id}')">×</button></div>`).join(''); };
+window.addSp = () => { const obj={id:generateId(), name:document.getElementById('sp-name').value, start:document.getElementById('sp-s').value, end:document.getElementById('sp-e').value, status:document.getElementById('sp-st').value}; S.specials.push(obj); DbService.set('specials', obj); window.closeMo('mo-sp'); renderSpList(); renderCal(); };
+
+window.rmEx = (id) => { DbService.del('extras', id); S.extras = S.extras.filter(x=>x.id!==id); renderExtraList(); };
+const renderExtraList = () => { const el=document.getElementById('extra-list'); if(el) el.innerHTML=S.extras.map(e=>`<div class="row"><div>${esc(e.title)}</div><button class="icon-btn" onclick="rmEx('${e.id}')">×</button></div>`).join(''); };
+window.addExtra = () => { const obj={id:generateId(), title:document.getElementById('extra-title').value, date:document.getElementById('extra-date').value, note:document.getElementById('extra-note').value}; S.extras.push(obj); DbService.set('extras', obj); window.closeMo('mo-extra'); renderExtraList(); };
+
+const renderSettings = () => { document.getElementById('set-name').value = S.userName || ''; document.getElementById('set-grade').value = S.userGrade || '高校3年'; document.getElementById('set-niji').value = S.nijiDate || '2027-02-25'; };
+window.saveSettings = () => { const ak = document.getElementById('set-api-key').value.trim(); if(ak) localStorage.setItem('geminiApiKey', ak); else localStorage.removeItem('geminiApiKey'); localStorage.setItem('geminiModel', document.getElementById('set-model').value); S.userName = document.getElementById('set-name').value; S.userGrade = document.getElementById('set-grade').value; S.nijiDate = document.getElementById('set-niji').value; DbService.setMainProfile(); alert('設定を保存しました！'); renderHome(); };
+const renderScoreTargetSettings = () => { const el=document.getElementById('mo-score-content'); if(el) el.innerHTML=Object.keys(S.scoreTargets).map(k=>`<div class="g2" style="margin-bottom:10px"><div><label class="lbl">${esc(k)} 現在</label><input type="number" id="stc-${k}" value="${S.scoreTargets[k].current}"></div><div><label class="lbl">目標</label><input type="number" id="stt-${k}" value="${S.scoreTargets[k].target}"></div></div>`).join(''); };
+window.saveScoreTargets = () => { Object.keys(S.scoreTargets).forEach(k=>{ S.scoreTargets[k].current=+(document.getElementById('stc-'+k)?.value ?? 0); S.scoreTargets[k].target=+(document.getElementById('stt-'+k)?.value ?? 80); }); DbService.setMainProfile(); renderHome(); window.closeMo('mo-score-target'); };
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (localStorage.getItem('geminiApiKey')) document.getElementById('set-api-key').value = localStorage.getItem('geminiApiKey');
+  if (localStorage.getItem('geminiModel')) document.getElementById('set-model').value = localStorage.getItem('geminiModel');
+  const t = DateManager.getTodayStr(); ['m-date','ev-date','ms-date','hw-due','extra-date','sp-s','sp-e','add-date','pie-daily-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=t;});
+  renderSettings(); renderHome(); renderCal(); renderWeek(); renderHeatmaps(); renderScoreTargetSettings(); window.renderScoring(false); window.renderTrend(false); renderChat(); renderNotes();
+});
+</script>
+</body>
+</html>
